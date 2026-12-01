@@ -51,6 +51,8 @@ open work/engine/build-macos/SiN.app
 
 A release is made by changing the number in `VERSION` on `main`; GitHub Actions then builds the app, packages the DMG and publishes it.
 
+SiN Recomp is for Macs only. Pull requests adding Windows or Linux support won't be accepted; fork the project instead. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Project layout
 
 - `work/engine/`: the new engine (game services, collision, models) and `client/` (graphics, sound, menus, the Mac app), plus the test runner.
