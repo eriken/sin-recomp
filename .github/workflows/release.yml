@@ -1,0 +1,151 @@
+# Builds the macOS app and packages it as a DMG. Bumping the VERSION file on
+# main publishes a GitHub Release v<VERSION> with the DMG attached (once per
+# version). "Run workflow" does the same if that version isn't released yet,
+# otherwise it only builds the DMG (a downloadable artifact). No game data is
+# involved: players import it from their own SiN Gold (GOG or Steam).
+# The app and DMG are signed with the Developer ID certificate and notarized
+# by Apple (secrets MACOS_CERTIFICATE_P12, MACOS_CERTIFICATE_PASSWORD,
+# NOTARY_API_KEY_P8, NOTARY_API_KEY_ID, NOTARY_API_ISSUER_ID). A release
+# fails without them; a build-only run without them is signed ad hoc.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    # Apple silicon. Players need macOS 15 or later: our code and FFmpeg are
+    # built for 15, and on a macOS 15 runner Homebrew's SDL3 is too.
+    runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # tags and history, for the release notes
+
+      - name: Version
+        id: version
+        run: |
+          VERSION=$(cat VERSION)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "v$VERSION is already released; building only."
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            # The notes first, so a release without progress-log entries stops before building.
+            python3 work/tools/release_notes.py "$VERSION" > notes.md
+            python3 work/tools/release_notes.py "$VERSION" --title > title.txt
+          fi
+
+      - name: Tools
+        run: brew install sdl3 pkg-config
+
+      - name: Cache minimal FFmpeg
+        uses: actions/cache@v6
+        with:
+          path: work/engine/build-ffmpeg
+          key: ffmpeg-minimal-${{ runner.os }}-${{ runner.arch }}-macos${{ env.MACOSX_DEPLOYMENT_TARGET }}-${{ hashFiles('work/tools/build_ffmpeg.sh') }}
+
+      - name: Minimal FFmpeg
+        run: sh work/tools/build_ffmpeg.sh
+
+      - name: SiN 1.10 gameplay source
+        run: python3 work/tools/prepare_sources.py --only gameplay
+
+      - name: Build
+        run: FFMPEG_PREFIX="$PWD/work/engine/build-ffmpeg" sh work/engine/build_macos.sh
+
+      - name: Signing certificate
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          RELEASE: ${{ steps.version.outputs.release }}
+        run: |
+          if [ -z "$P12" ]; then
+            if [ "$RELEASE" = true ]; then echo "A release must be signed: MACOS_CERTIFICATE_P12 is not set."; exit 1; fi
+            echo "No signing certificate: the app is signed ad hoc."; exit 0
+          fi
+          KC="$RUNNER_TEMP/signing.keychain-db"
+          KC_PASSWORD=$(openssl rand -hex 24)
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KC_PASSWORD" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KC_PASSWORD" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KC_PASSWORD" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          ID=$(security find-identity -v -p codesigning "$KC" | awk -F'"' '/Developer ID Application/{print $2; exit}')
+          [ -n "$ID" ] || { echo "No Developer ID Application identity in the certificate."; exit 1; }
+          echo "Signing as: $ID"
+          echo "SIGN_IDENTITY=$ID" >> "$GITHUB_ENV"
+
+      - name: Package
+        run: sh work/engine/package_macos.sh
+
+      - name: Smoke test (the app inside the DMG)
+        run: |
+          DMG=$(ls work/engine/build-macos/dist/SiN-Recomp-*.dmg)
+          MOUNT=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null
+          APP="$MOUNT/SiN Recomp.app"
+          "$APP/Contents/MacOS/sin" --selftest
+          MIN=$(plutil -extract LSMinimumSystemVersion raw "$APP/Contents/Info.plist")
+          echo "minimum macOS: $MIN"
+          hdiutil detach "$MOUNT" >/dev/null
+          [ "${MIN%%.*}" -le 15 ] || { echo "The app needs macOS $MIN; players need 15 or later."; exit 1; }
+
+      - name: Notarize
+        if: env.SIGN_IDENTITY != ''
+        env:
+          NOTARY_KEY: ${{ secrets.NOTARY_API_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_API_ISSUER_ID }}
+        run: |
+          [ -n "$NOTARY_KEY" ] && [ -n "$NOTARY_KEY_ID" ] && [ -n "$NOTARY_ISSUER" ] || { echo "Notarization needs NOTARY_API_KEY_P8, NOTARY_API_KEY_ID and NOTARY_API_ISSUER_ID."; exit 1; }
+          DMG=$(ls work/engine/build-macos/dist/SiN-Recomp-*.dmg)
+          KEY="$RUNNER_TEMP/notary.p8"
+          printf '%s\n' "$NOTARY_KEY" > "$KEY"
+          AUTH="--key $KEY --key-id $NOTARY_KEY_ID --issuer $NOTARY_ISSUER"
+          xcrun notarytool submit "$DMG" $AUTH --wait --timeout 1h --output-format json > notary.json || true
+          cat notary.json; echo
+          ID=$(plutil -extract id raw notary.json 2>/dev/null || true)
+          STATUS=$(plutil -extract status raw notary.json 2>/dev/null || true)
+          if [ "$STATUS" != Accepted ]; then
+            [ -n "$ID" ] && xcrun notarytool log "$ID" $AUTH || true
+            rm -f "$KEY"; echo "Notarization: ${STATUS:-no answer}"; exit 1
+          fi
+          rm -f "$KEY"
+          xcrun stapler staple "$DMG"
+          xcrun stapler validate "$DMG"
+          spctl -a -vv -t open --context context:primary-signature "$DMG"
+          MOUNT=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null
+          spctl -a -vv -t exec "$MOUNT/SiN Recomp.app"
+          hdiutil detach "$MOUNT" >/dev/null
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SiN-Recomp-${{ steps.version.outputs.version }}
+          path: work/engine/build-macos/dist/SiN-Recomp-*.dmg
+
+      - name: Release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=${{ steps.version.outputs.version }}
+          gh release create "v$VERSION" work/engine/build-macos/dist/SiN-Recomp-$VERSION.dmg \
+            --target "$GITHUB_SHA" --title "$(cat title.txt)" --notes-file notes.md
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true

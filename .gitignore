@@ -1,0 +1,35 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.dSYM/
+# Retail data, upstream checkouts, scratch files and build products stay local.
+/work/*
+!/work/tools/
+!/work/engine/
+/work/engine/*
+!/work/engine/*.h
+!/work/engine/*.cpp
+!/work/engine/*.sh
+!/work/engine/*.txt
+!/work/engine/*.md
+!/work/engine/*.c
+!/work/engine/LICENSE-*.txt
+!/work/engine/client/
+!/work/engine/icon/
+/work/tools/*
+!/work/tools/*.py
+!/work/tools/*.sh
+# Local leftovers of the old prototype (its app and screenshots).
+/outputs/
+# Prevent accidental game-data imports anywhere else in the repository.
+*.sin
+*.pak
+*.bin
+*.cue
+*.iso
+*.dmg
+*.exe
+*.dll
+*.dylib
+*.o
+*.app/

@@ -1,0 +1,725 @@
+/*
+ * Copyright (C) 1997-2001 Id Software, Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or (at
+ * your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
+ * 02111-1307, USA.
+ *
+
+ */
+
+// SiN world links and entity-aware traces: Yamagi Quake II's
+// src/server/sv_world.c (pinned in THIRD_PARTY.md) with these changes:
+// - inline models are looked up from SiN model indices;
+// - bounding boxes take their contents from SiN's SVF_* flags
+// (see World_BoxContents) instead of always being CONTENTS_MONSTER;
+// - SiN's extra edict fields (fullmins/fullmaxs/fullradius/centroid) are set.
+#include "engine.h"
+#include "cmodel.h"
+#include "world.h"
+#include <cmath>
+#include <cstdio>
+
+#define DebugPrintf(...) ((void)0)
+static cmodel_t *world_model;
+
+void World_SetWorldModel(cmodel_t *model) { world_model = model; }
+
+int World_BoxContents(const edict_t *ent)
+{
+	int contents = 0;
+	if (ent->svflags & SVF_DEADMONSTER) contents |= CONTENTS_DEADMONSTER;
+	else if (ent->svflags & SVF_MONSTER) contents |= CONTENTS_MONSTER;
+	if (ent->svflags & SVF_SHOOTABLE) contents |= CONTENTS_SHOOTABLE;
+	if (ent->svflags & SVF_MONSTERCLIP) contents |= CONTENTS_MONSTERCLIP;
+	if (ent->svflags & SVF_PLAYERCLIP) contents |= CONTENTS_PLAYERCLIP;
+	return contents ? contents : CONTENTS_MONSTER; /* Quake II default for boxes */
+}
+
+#define AREA_DEPTH 4
+#define AREA_NODES 32
+#define MAX_TOTAL_ENT_LEAFS 128
+
+#define STRUCT_FROM_LINK(l, t, m) ((t *)((byte *)l - (byte *)&(((t *)NULL)->m)))
+#define EDICT_FROM_AREA(l) STRUCT_FROM_LINK(l, edict_t, area)
+
+typedef struct areanode_s
+{
+	int axis; /* -1 = leaf node */
+	float dist;
+	struct areanode_s *children[2];
+	link_t trigger_edicts;
+	link_t solid_edicts;
+} areanode_t;
+
+static areanode_t sv_areanodes[AREA_NODES];
+static int sv_numareanodes;
+
+static const float *area_mins, *area_maxs;
+static edict_t **area_list;
+static int area_count, area_maxcount;
+static int area_type;
+
+static int SV_HullForEntity(edict_t *ent);
+
+/* ClearLink is used for new headnodes */
+static void
+ClearLink(link_t *l)
+{
+	l->prev = l->next = l;
+}
+
+static void
+RemoveLink(link_t *l)
+{
+	l->next->prev = l->prev;
+	l->prev->next = l->next;
+}
+
+static void
+InsertLinkBefore(link_t *l, link_t *before)
+{
+	l->next = before;
+	l->prev = before->prev;
+	l->prev->next = l;
+	l->next->prev = l;
+}
+
+/*
+ * Builds a uniformly subdivided tree for the given world size
+ */
+static areanode_t *
+SV_CreateAreaNode(int depth, vec3_t mins, vec3_t maxs)
+{
+	areanode_t *anode;
+	vec3_t size;
+	vec3_t mins1, maxs1, mins2, maxs2;
+
+	anode = &sv_areanodes[sv_numareanodes];
+	sv_numareanodes++;
+
+	ClearLink(&anode->trigger_edicts);
+	ClearLink(&anode->solid_edicts);
+
+	if (depth == AREA_DEPTH)
+	{
+		anode->axis = -1;
+		anode->children[0] = anode->children[1] = NULL;
+		return anode;
+	}
+
+	VectorSubtract(maxs, mins, size);
+
+	if (size[0] > size[1])
+	{
+		anode->axis = 0;
+	}
+	else
+	{
+		anode->axis = 1;
+	}
+
+	anode->dist = 0.5f * (maxs[anode->axis] + mins[anode->axis]);
+	VectorCopy(mins, mins1);
+	VectorCopy(mins, mins2);
+	VectorCopy(maxs, maxs1);
+	VectorCopy(maxs, maxs2);
+
+	maxs1[anode->axis] = mins2[anode->axis] = anode->dist;
+
+	anode->children[0] = SV_CreateAreaNode(depth + 1, mins2, maxs2);
+	anode->children[1] = SV_CreateAreaNode(depth + 1, mins1, maxs1);
+
+	return anode;
+}
+
+void
+SV_ClearWorld(void)
+{
+	memset(sv_areanodes, 0, sizeof(sv_areanodes));
+	sv_numareanodes = 0;
+	if (world_model)
+	{
+		SV_CreateAreaNode(0, world_model->mins, world_model->maxs);
+	}
+}
+
+void
+SV_UnlinkEdict(edict_t *ent)
+{
+	if (!ent->area.prev)
+	{
+		return; /* not linked in anywhere */
+	}
+
+	RemoveLink(&ent->area);
+	ent->area.prev = ent->area.next = NULL;
+}
+
+void
+SV_LinkEdict(edict_t *ent)
+{
+	areanode_t *node;
+	int leafs[MAX_TOTAL_ENT_LEAFS];
+	int clusters[MAX_TOTAL_ENT_LEAFS];
+	int num_leafs, topnode, i;
+
+	if (ent->area.prev)
+	{
+		SV_UnlinkEdict(ent); /* unlink from old position */
+	}
+
+	if (ent == sinengine::engine.edict(0))
+	{
+		return; /* don't add the world */
+	}
+
+	if (!ent->inuse)
+	{
+		return;
+	}
+
+	/* set the size */
+	VectorSubtract(ent->maxs, ent->mins, ent->size);
+
+	/* encode the size into the entity_state for client prediction */
+	if ((ent->solid == SOLID_BBOX) && !(ent->svflags & SVF_DEADMONSTER))
+	{
+		/* SiN layout: bits 0-7 x radius, 8-15 y radius, 16-21 z down, 22-30 z up */
+		int x = (int)ent->maxs[0], y = (int)ent->maxs[1];
+		int zd = (int)(-ent->mins[2]), zu = (int)(ent->maxs[2] + 32);
+		x = x < 1 ? 1 : x > 255 ? 255 : x;
+		y = y < 1 ? 1 : y > 255 ? 255 : y;
+		zd = zd < 1 ? 1 : zd > 63 ? 63 : zd;
+		zu = zu < 1 ? 1 : zu > 511 ? 511 : zu;
+		ent->s.solid = (zu << 22) | (zd << 16) | (y << 8) | x;
+	}
+	else if (ent->solid == SOLID_BSP)
+	{
+		ent->s.solid = 31; /* a solid_bbox will never create this value */
+	}
+	else
+	{
+		ent->s.solid = 0;
+	}
+
+	/* set the abs box */
+	if ((ent->solid == SOLID_BSP) &&
+		(ent->s.angles[PITCH] || ent->s.angles[YAW] ||
+		 ent->s.angles[ROLL]))
+	{
+		/* expand for rotation */
+		float max;
+
+		max = 0;
+
+		for (i = 0; i < 3; i++)
+		{
+			float v;
+			v = (float)fabs(ent->mins[i]);
+
+			if (v > max)
+			{
+				max = v;
+			}
+
+			v = (float)fabs(ent->maxs[i]);
+
+			if (v > max)
+			{
+				max = v;
+			}
+		}
+
+		for (i = 0; i < 3; i++)
+		{
+			ent->absmin[i] = ent->s.origin[i] - max;
+			ent->absmax[i] = ent->s.origin[i] + max;
+		}
+	}
+	else
+	{
+		/* normal */
+		VectorAdd(ent->s.origin, ent->mins, ent->absmin);
+		VectorAdd(ent->s.origin, ent->maxs, ent->absmax);
+	}
+
+	/* because movement is clipped an epsilon away from an actual edge,
+	   we must fully check even when bounding boxes don't quite touch */
+	ent->absmin[0] -= 1;
+	ent->absmin[1] -= 1;
+	ent->absmin[2] -= 1;
+	ent->absmax[0] += 1;
+	ent->absmax[1] += 1;
+	ent->absmax[2] += 1;
+
+	/* Some game entities legitimately keep an inverted ClearBounds() box
+	   (99999 / -99999) when they contain nothing. The retail engine was a
+	   release build, so such boxes simply touch no leafs; see build_linux.sh
+	   (NDEBUG) for why the shared BoxOnPlaneSide assertion stays off. */
+
+	/* link to PVS leafs */
+	ent->num_clusters = 0;
+	ent->areanum = 0;
+	ent->areanum2 = 0;
+
+	/* get all leafs, including solids */
+	num_leafs = CM_BoxLeafnums(ent->absmin, ent->absmax,
+			leafs, MAX_TOTAL_ENT_LEAFS, &topnode);
+
+	/* set areas */
+	for (i = 0; i < num_leafs; i++)
+	{
+		int area;
+
+		clusters[i] = CM_LeafCluster(leafs[i]);
+		area = CM_LeafArea(leafs[i]);
+
+		if (area)
+		{
+			/* doors may legally straggle two areas,
+			   but nothing should evern need more than that */
+			if (ent->areanum && (ent->areanum != area))
+			{
+				if (ent->areanum2 && (ent->areanum2 != area) &&
+					false)
+				{
+					DebugPrintf("Object touching 3 areas at %f %f %f\n",
+							ent->absmin[0], ent->absmin[1], ent->absmin[2]);
+				}
+
+				ent->areanum2 = area;
+			}
+			else
+			{
+				ent->areanum = area;
+			}
+		}
+	}
+
+	if (num_leafs >= MAX_TOTAL_ENT_LEAFS)
+	{
+		/* assume we missed some leafs, and mark by headnode */
+		ent->num_clusters = -1;
+		ent->headnode = topnode;
+	}
+	else
+	{
+		int j;
+
+		ent->num_clusters = 0;
+
+		for (i = 0; i < num_leafs; i++)
+		{
+			if (clusters[i] == -1)
+			{
+				continue; /* not a visible leaf */
+			}
+
+			for (j = 0; j < i; j++)
+			{
+				if (clusters[j] == clusters[i])
+				{
+					break;
+				}
+			}
+
+			if (j == i)
+			{
+				if (ent->num_clusters == MAX_ENT_CLUSTERS)
+				{
+					/* assume we missed some leafs, and mark by headnode */
+					ent->num_clusters = -1;
+					ent->headnode = topnode;
+					break;
+				}
+
+				ent->clusternums[ent->num_clusters++] = clusters[i];
+			}
+		}
+	}
+
+	/* if first time, make sure old_origin is valid */
+	if (!ent->linkcount)
+	{
+		VectorCopy(ent->s.origin, ent->s.old_origin);
+	}
+
+	ent->linkcount++;
+
+	if (ent->solid == SOLID_NOT)
+	{
+		return;
+	}
+
+	/* find the first node that the ent's box crosses */
+	node = sv_areanodes;
+
+	while (1)
+	{
+		if (node->axis == -1)
+		{
+			break;
+		}
+
+		if (ent->absmin[node->axis] > node->dist)
+		{
+			node = node->children[0];
+		}
+		else if (ent->absmax[node->axis] < node->dist)
+		{
+			node = node->children[1];
+		}
+		else
+		{
+			break; /* crosses the node */
+		}
+	}
+
+	/* link it in */
+	if (ent->solid == SOLID_TRIGGER)
+	{
+		InsertLinkBefore(&ent->area, &node->trigger_edicts);
+	}
+	else
+	{
+		InsertLinkBefore(&ent->area, &node->solid_edicts);
+	}
+}
+
+static void
+SV_AreaEdicts_r(areanode_t *node)
+{
+	link_t *l, *next, *start;
+	edict_t *check;
+
+	/* touch linked edicts */
+	if (area_type == AREA_SOLID)
+	{
+		start = &node->solid_edicts;
+	}
+	else
+	{
+		start = &node->trigger_edicts;
+	}
+
+	for (l = start->next; l != start; l = next)
+	{
+		next = l->next;
+		check = (EDICT_FROM_AREA(l));
+
+		if (check->solid == SOLID_NOT)
+		{
+			continue; /* deactivated */
+		}
+
+		if ((check->absmin[0] > area_maxs[0]) ||
+			(check->absmin[1] > area_maxs[1]) ||
+			(check->absmin[2] > area_maxs[2]) ||
+			(check->absmax[0] < area_mins[0]) ||
+			(check->absmax[1] < area_mins[1]) ||
+			(check->absmax[2] < area_mins[2]))
+		{
+			continue; /* not touching */
+		}
+
+		if (area_count == area_maxcount)
+		{
+			DebugPrintf("SV_AreaEdicts: MAXCOUNT\n");
+			return;
+		}
+
+		area_list[area_count] = check;
+		area_count++;
+	}
+
+	if (node->axis == -1)
+	{
+		return; /* terminal node */
+	}
+
+	/* recurse down both sides */
+	if (area_maxs[node->axis] > node->dist)
+	{
+		SV_AreaEdicts_r(node->children[0]);
+	}
+
+	if (area_mins[node->axis] < node->dist)
+	{
+		SV_AreaEdicts_r(node->children[1]);
+	}
+}
+
+int
+SV_AreaEdicts(const vec3_t mins, const vec3_t maxs, edict_t **list,
+		int maxcount, int areatype)
+{
+	area_mins = mins;
+	area_maxs = maxs;
+	area_list = list;
+	area_maxcount = maxcount;
+	area_type = areatype;
+	area_count = 0;
+
+	SV_AreaEdicts_r(sv_areanodes);
+
+	area_mins = 0;
+	area_maxs = 0;
+	area_list = 0;
+	area_maxcount = 0;
+	area_type = 0;
+
+	return area_count;
+}
+
+int
+SV_PointContents(const vec3_t p)
+{
+	edict_t *touch[MAX_EDICTS];
+	int i, num, contents;
+
+	/* get base contents from world */
+	contents = CM_PointContents(p, world_model->headnode);
+
+	/* or in contents from all the other entities */
+	num = SV_AreaEdicts(p, p, touch, MAX_EDICTS, AREA_SOLID);
+
+	for (i = 0; i < num; i++)
+	{
+		edict_t *hit;
+		int headnode, c2;
+
+		hit = touch[i];
+
+		/* might intersect, so do an exact clip */
+		headnode = SV_HullForEntity(hit);
+		c2 = CM_TransformedPointContents(p, headnode,
+				hit->s.origin, hit->s.angles);
+
+		contents |= c2;
+	}
+
+	return contents;
+}
+
+typedef struct
+{
+	vec3_t boxmins, boxmaxs; /* enclose the test object along entire move */
+	const float *mins, *maxs; /* size of the moving object */
+	vec3_t mins2, maxs2; /* size when clipping against mosnters */
+	const float *start, *end;
+	trace_t trace;
+	const edict_t *passedict;
+	int contentmask;
+} moveclip_t;
+
+/*
+ * Returns a headnode that can be used for testing or clipping an
+ * object of mins/maxs size. Offset is filled in to contain the
+ * adjustment that must be added to the testing object's origin
+ * to get a point to use with the returned hull.
+ */
+static int
+SV_HullForEntity(edict_t *ent)
+{
+	if (ent->solid == SOLID_BSP)
+	{
+		const cmodel_t *model;
+		int mi;
+
+		mi = ent->s.modelindex;
+
+		model = World_ModelForIndex(mi);
+
+		return model ? model->headnode : 0;
+	}
+
+	return CM_HeadnodeForBoxContents(ent->mins, ent->maxs, World_BoxContents(ent));
+}
+
+static void
+SV_ClipMoveToEntities(moveclip_t *clip)
+{
+	int i, num;
+	edict_t *touchlist[MAX_EDICTS], *touch;
+	trace_t trace;
+	int headnode;
+	float *angles;
+
+	num = SV_AreaEdicts(clip->boxmins, clip->boxmaxs, touchlist,
+			MAX_EDICTS, AREA_SOLID);
+
+	/* be careful, it is possible to have an entity in this
+	   list removed before we get to it (killtriggered) */
+	for (i = 0; i < num; i++)
+	{
+		touch = touchlist[i];
+
+		if (touch->solid == SOLID_NOT)
+		{
+			continue;
+		}
+
+		if (touch == clip->passedict)
+		{
+			continue;
+		}
+
+		if (clip->trace.allsolid)
+		{
+			return;
+		}
+
+		if (clip->passedict)
+		{
+			if (touch->owner == clip->passedict)
+			{
+				continue; /* don't clip against own missiles */
+			}
+
+			if (clip->passedict->owner == touch)
+			{
+				continue; /* don't clip against owner */
+			}
+		}
+
+		if (!(clip->contentmask & CONTENTS_DEADMONSTER) &&
+			(touch->svflags & SVF_DEADMONSTER))
+		{
+			continue;
+		}
+
+		/* might intersect, so do an exact clip */
+		headnode = SV_HullForEntity(touch);
+		angles = touch->s.angles;
+
+		if (touch->solid != SOLID_BSP)
+		{
+			angles = vec3_origin; /* boxes don't rotate */
+		}
+
+		if (touch->svflags & SVF_MONSTER)
+		{
+			trace = CM_TransformedBoxTrace(clip->start, clip->end,
+					clip->mins2, clip->maxs2, headnode, clip->contentmask,
+					touch->s.origin, angles);
+		}
+		else
+		{
+			trace = CM_TransformedBoxTrace(clip->start, clip->end,
+					clip->mins, clip->maxs, headnode, clip->contentmask,
+					touch->s.origin, angles);
+		}
+
+		if (trace.allsolid || trace.startsolid ||
+			(trace.fraction < clip->trace.fraction))
+		{
+			trace.ent = touch;
+
+			if (clip->trace.startsolid)
+			{
+				clip->trace = trace;
+				clip->trace.startsolid = true;
+			}
+			else
+			{
+				clip->trace = trace;
+			}
+		}
+	}
+}
+
+static void
+SV_TraceBounds(const vec3_t start, const vec3_t mins, const vec3_t maxs,
+		const vec3_t end, vec3_t boxmins, vec3_t boxmaxs)
+{
+	int i;
+
+	for (i = 0; i < 3; i++)
+	{
+		if (end[i] > start[i])
+		{
+			boxmins[i] = start[i] + mins[i] - 1;
+			boxmaxs[i] = end[i] + maxs[i] + 1;
+		}
+		else
+		{
+			boxmins[i] = end[i] + mins[i] - 1;
+			boxmaxs[i] = start[i] + maxs[i] + 1;
+		}
+	}
+}
+
+/*
+ * Moves the given mins/maxs volume through the world from start to end.
+ * Passedict and edicts owned by passedict are explicitly not checked.
+ */
+trace_t
+SV_Trace(const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end,
+		const edict_t *passedict, int contentmask)
+{
+	moveclip_t clip;
+
+	if (!mins)
+	{
+		mins = vec3_origin;
+	}
+
+	if (!maxs)
+	{
+		maxs = vec3_origin;
+	}
+
+	memset(&clip, 0, sizeof(moveclip_t));
+
+	/* clip to world */
+	clip.trace = CM_BoxTrace(start, end, mins, maxs, 0, contentmask);
+	clip.trace.ent = sinengine::engine.edict(0);
+
+	if (clip.trace.fraction == 0)
+	{
+		return clip.trace; /* blocked by the world */
+	}
+
+	clip.contentmask = contentmask;
+	clip.start = start;
+	clip.end = end;
+	clip.mins = mins;
+	clip.maxs = maxs;
+	clip.passedict = passedict;
+
+	VectorCopy(mins, clip.mins2);
+	VectorCopy(maxs, clip.maxs2);
+
+	/* create the bounding box of the entire move */
+	SV_TraceBounds(start, clip.mins2, clip.maxs2,
+			end, clip.boxmins, clip.boxmaxs);
+
+	/* clip to other solid entities */
+	SV_ClipMoveToEntities(&clip);
+
+	return clip.trace;
+}
+
+
+cmodel_t *World_ModelForIndex(int modelindex)
+{
+	using sinengine::engine;
+	if (modelindex <= 0 || modelindex >= MAX_MODELS) return NULL;
+	const std::string &name = engine.configstrings[CS_MODELS + modelindex];
+	if (modelindex == 1) return world_model;
+	if (name.size() < 2 || name[0] != '*') return NULL;
+	return CM_InlineModel(name.c_str());
+}

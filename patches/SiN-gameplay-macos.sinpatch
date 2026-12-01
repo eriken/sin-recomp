@@ -1,0 +1,1620 @@
+sinpatch 1
+# SiN Recomp's changes to the pinned SiN 1.10 gameplay source (revision 51f633c0b4971201e320e6452db643f2ed829419).
+# Only the new lines are here: the original is identified by SHA-256 hashes, never quoted.
+# Apply with work/tools/sinpatch.py (prepare_sources.py does).
+file PlayerStart.cpp bfa119cc2f58bf863ac1bd43e28ae2bb7ff04597677b3677f3235e2941fb4a73 b296403db01af63241d7185499a3f82e81db72feaa80be1a802e85b1bf21295d crlf nonl
+@ 100 1 e6c1f64c7b776408
++		{ &EV_Activate,		   ( Response )&ProgressiveStart::SetSpawnpoint },
+file actor.cpp 9cb6002968b247637ea2851c45e143ad837bd676643acb743dccc11b12876f99 fadf20aeddc0303b191536de3fd84c29f316d473439a6361d0b8b25a6e57a67d lf nl
+@ 926 2 112442fb87942746
++		{ &EV_Activate,					( Response )&Actor::ActivateEvent },
++		{ &EV_Use,							( Response )&Actor::UseEvent },
+@ 929 4 96c1a6fc0ab92d3b
++	   { &EV_Actor_Start,				( Response )&Actor::Start },
++	   { &EV_Pain,							( Response )&Actor::Pain },
++	   { &EV_Killed,						( Response )&Actor::Killed },
++		{ &EV_Actor_Dead,					( Response )&Actor::Dead },
+@ 934 1 e7a56b3f204ce63b
++		{ &EV_Actor_TargetEnemies,		( Response )&Actor::TargetEnemies },
+@ 936 2 7e03344383b53302
++		{ &EV_Actor_SetBehavior,		( Response )&Actor::SetBehaviorEvent },
++      { &EV_Actor_ForwardSpeed,     ( Response )&Actor::ForwardSpeedEvent },
+@ 939 13 b15182eafbaf1856
++		{ &EV_Actor_CrouchSize,			( Response )&Actor::CrouchSize },
++      { &EV_Actor_Fov,              ( Response )&Actor::SetFov },
++      { &EV_Actor_VisionDistance,   ( Response )&Actor::SetVisionDistance },
++		{ &EV_Actor_Friend,				( Response )&Actor::FriendEvent },
++		{ &EV_Actor_Civilian,			( Response )&Actor::CivilianEvent },
++		{ &EV_Actor_Enemy,				( Response )&Actor::EnemyEvent },
++      { &EV_Actor_Monster,          ( Response )&Actor::MonsterEvent },
++      { &EV_Actor_Animal,           ( Response )&Actor::AnimalEvent },
++      { &EV_Actor_Inanimate,        ( Response )&Actor::InanimateEvent },
++      { &EV_Actor_Swim,             ( Response )&Actor::SwimEvent },
++      { &EV_Actor_Fly,              ( Response )&Actor::FlyEvent },
++      { &EV_Actor_NotLand,          ( Response )&Actor::NotLandEvent },
++      { &EV_Gib,                    ( Response )&Actor::GibEvent },
+@ 954 8 0bea816cb8ffa181
++		{ &EV_Actor_DefineState,		( Response )&Actor::DefineStateEvent },
++		{ &EV_Actor_CopyState,			( Response )&Actor::CopyStateEvent },
++		{ &EV_Actor_IgnoreAll,			( Response )&Actor::IgnoreAllEvent },
++		{ &EV_Actor_RespondToAll,		( Response )&Actor::RespondToAllEvent },
++		{ &EV_Actor_RespondTo,			( Response )&Actor::RespondToEvent },
++		{ &EV_Actor_Ignore,				( Response )&Actor::IgnoreEvent },
++		{ &EV_Actor_IgnoreSounds,		( Response )&Actor::IgnoreSoundsEvent },
++		{ &EV_Actor_RespondToSounds,	( Response )&Actor::RespondToSoundsEvent },
+@ 963 21 4007f73285249bfd
++		{ &EV_Actor_ClearState,			( Response )&Actor::ClearStateEvent },
++		{ &EV_ScriptThread_End,			( Response )&Actor::StateDoneEvent },
++		{ &EV_Actor_SetState,			( Response )&Actor::SetStateEvent },
++		{ &EV_Actor_Script,				( Response )&Actor::SetScript },
++		{ &EV_Actor_Thread,				( Response )&Actor::SetThread },
++		{ &EV_Actor_IfEnemyVisible,	( Response )&Actor::IfEnemyVisibleEvent },
++		{ &EV_Actor_IfNear,				( Response )&Actor::IfNearEvent },
++		{ &EV_Actor_Idle,					( Response )&Actor::IdleEvent },
++		{ &EV_ProcessCommands,			( Response )&Actor::StartMove },
++		{ &EV_Actor_LookAt,				( Response )&Actor::LookAt },
++		{ &EV_Actor_TurnTo,				( Response )&Actor::TurnToEvent },
++		{ &EV_Actor_FinishedBehavior,	( Response )&Actor::FinishedBehavior },
++		{ &EV_Actor_NotifyBehavior,	( Response )&Actor::NotifyBehavior },
++		{ &EV_Actor_WalkTo,				( Response )&Actor::WalkTo },
++		{ &EV_Actor_JumpTo,				( Response )&Actor::JumpToEvent },
++		{ &EV_Actor_RunTo,				( Response )&Actor::RunTo },
++		{ &EV_Actor_Anim,					( Response )&Actor::Anim },
++		{ &EV_Actor_Attack,				( Response )&Actor::AttackEntity },
++      { &EV_Actor_AttackPlayer,     ( Response )&Actor::AttackPlayer },
++      { &EV_Actor_Remove,				( Response )&Actor::RemoveUselessBody },
++      { &EV_Actor_ForwardToBehavior,( Response )&Actor::ForwardBehaviorEvent },
+@ 985 7 0ec272b771a3398c
++		{ &EV_Actor_ReserveNode,		( Response )&Actor::ReserveNodeEvent },
++		{ &EV_Actor_ReleaseNode,		( Response )&Actor::ReleaseNodeEvent },
++		{ &EV_Actor_IfCanHideAt,		( Response )&Actor::IfCanHideAtEvent },
++		{ &EV_Actor_IfCanStrafeAttack,( Response )&Actor::IfCanStrafeAttackEvent },
++		{ &EV_Actor_IfCanMeleeAttack, ( Response )&Actor::IfCanMeleeAttackEvent },
++		{ &EV_Actor_IfCanShoot,       ( Response )&Actor::IfCanShootEvent },
++      { &EV_Actor_IfEnemyWithin,    ( Response )&Actor::IfEnemyWithinEvent },
+@ 993 10 0e4ac74f77ef4753
++		{ &EV_HeardWeapon,				( Response )&Actor::InvestigateWeaponSound },
++		{ &EV_HeardMovement,				( Response )&Actor::InvestigateMovementSound },
++		{ &EV_HeardPain,					( Response )&Actor::InvestigatePainSound },
++		{ &EV_HeardDeath,					( Response )&Actor::InvestigateDeathSound },
++		{ &EV_HeardBreaking,				( Response )&Actor::InvestigateBreakingSound },
++		{ &EV_HeardDoor,					( Response )&Actor::InvestigateDoorSound },
++		{ &EV_HeardMutant,				( Response )&Actor::InvestigateMutantSound },
++		{ &EV_HeardVoice,					( Response )&Actor::InvestigateVoiceSound },
++		{ &EV_HeardMachine,				( Response )&Actor::InvestigateMachineSound },
++		{ &EV_HeardRadio,					( Response )&Actor::InvestigateRadioSound },
+@ 1004 5 1cd069772d414ba8
++		{ &EV_Actor_Aim,					( Response )&Actor::SetAim },
++		{ &EV_Actor_MeleeRange,			( Response )&Actor::SetMeleeRange },
++		{ &EV_Actor_MeleeDamage,		( Response )&Actor::SetMeleeDamage },
++		{ &EV_Actor_Melee,		      ( Response )&Actor::MeleeEvent },
++		{ &EV_Actor_AttackFinished,	( Response )&Actor::AttackFinishedEvent },
+@ 1010 2 b4e56d008b5a8198
++		{ &EV_Actor_CanStrafe,	      ( Response )&Actor::CanStrafeEvent },
++		{ &EV_Actor_NoStrafe,	      ( Response )&Actor::NoStrafeEvent },
+@ 1013 11 bbfe27a2c133e262
++      { &EV_Actor_PainThreshold,    ( Response )&Actor::SetPainThresholdEvent },
++      { &EV_Actor_SetKillThread,    ( Response )&Actor::SetKillThreadEvent },
++      { &EV_Actor_AttackRange,      ( Response )&Actor::AttackRangeEvent },
++      { &EV_Actor_ShotsPerAttack,   ( Response )&Actor::ShotsPerAttackEvent },
++      { &EV_Actor_ClearEnemy,       ( Response )&Actor::ClearEnemyEvent },
++      { &EV_Actor_AttackMode,       ( Response )&Actor::AttackModeEvent },
++	   { &EV_SetHealth,			      ( Response )&Actor::SetHealth },
++	   { &EV_Actor_EyePositionOffset,( Response )&Actor::EyeOffset },
++	   { &EV_Actor_NoDeathFade,      ( Response )&Actor::NoDeathFadeEvent },
++	   { &EV_Actor_NoChatter,        ( Response )&Actor::NoChatterEvent },
++	   { &EV_Actor_TurnSpeed,        ( Response )&Actor::TurnSpeedEvent },
+@ 1025 1 7b2d40b437fb9a09
++      { &EV_ScriptThread_Goto,      ( Response )&Actor::GotoEvent },
+@ 1065 0 -
++   // Portability: movespeed was never initialized, and behaviors read it on the
++   // first frame before ChangeAnim sets it. Zero (fresh memory on macOS) makes
++   // Seek compute 0 * inf = NaN and corrupts the actor's yaw; use the value
++   // ChangeAnim gives an animation without movement.
++   movespeed = 1;
+@ 1160 1 924419fdde3b6f4e
++   if ( !LoadingSavegame
++      )
+@ 3192 1 8adfb20fad6ff358
++   const Vector &vec
+file actor.h 72ed190e48bc829139cda40c987eb9fbae0cf705d10ed0b75f2acd93cd6b3b6c f32f168d9d9e85e7362d939e5d4a2603fca3fca343459f55483f3f9af27f09c5 crlf nl
+@ 703 1 4f5aa6580ee89119
++		ScriptVariable             *SetVariable( const char *name, const Vector &vec );
+file animals.cpp d8a8263cc9c128687342ae2ab41b8472e5ac24321e3aacf63abcaa816fdde95b c738c03850111735d4c0b821fae10bf2b696fa9b98129ea4951b991938fa2382 crlf nl
+@ 60 3 5827a0cd850b049d
++      { &EV_Killed,      ( Response )&Rat::Killed },
++      { &EV_Touch,       ( Response )&Rat::Touched },
++      { &EV_Mutate,       ( Response )&Rat::Mutate },
+@ 161 3 87c39997d609f092
++      { &EV_Killed,      ( Response )&Bat::Killed },
++      { &EV_Touch,       ( Response )&Bat::Touched },
++      { &EV_Mutate,       ( Response )&Bat::Mutate },
+@ 261 1 3a55e339491dbfb3
++      { &EV_Killed,      ( Response )&Fish::Killed },
+file archive.cpp b7ffbbd1565c0575c8dd4dd2bd01a4c2a477fafd23a044c73ecb5d5f68d15e89 d6c76483bb790194690bc3eb07c5c057c248f5c738b496283b6370efe8401755 crlf nl
+@ 489 1 5c2341aa10027ec6
++      // Stored as 32 bits in the 1998 file format (size_t is 64-bit on modern targets).
++      unsigned int s32 = 0;
++      readfile.Read( &s32, sizeof( s32 ) );
++      s = s32;
+@ 628 1 45ef416e3ade0025
++	ReadData( ARC_SafePointer, &index, sizeof( index ) ); // portability: was sizeof( &index ), 8 bytes on 64-bit
+@ 977 1 2b7803afe13b85ef
++	// Stored as 32 bits to match the 1998 file format.
++	unsigned int size32 = ( unsigned int )size;
++	fwrite( &size32, sizeof( size32 ), 1, file );
+@ 1008 2 ed0742846e3a1623
++	WRITE( Vector, const Vector & );
++	WRITE( Quat, const Quat & );
+@ 1032 1 7de4ed8b10c872e4
++	const str &string
+file archive.h 82af3bb85ecad6911004a6445351ab8017b73b26e9150df8c36fc87aea76f0c2 64e59085e7203371077a6976f71d3f4f5fcdfbde0b4f524fb27bcbc7bf2b0acc crlf nl
+@ 164 1 a4862ef80b00515c
++		void  			ReadBoolean( qboolean * value );
+@ 176 2 a9d039c5d2dfbcd4
++		void				WriteVector( const Vector &v );
++		void  			WriteQuat( const Quat &quat );
+@ 188 1 5e5238bb627a224e
++		void				WriteString( const str &string );
+file areaportal.cpp fb336874ca6aeb790e938c130ab2f5766da914645209b090f76f77135a0e34fe 825499ca3a5d0aae3aabf381b42c2699b61f8c881e9d4198776b11aba5dd4a76 crlf nl
+@ 104 2 d54daa2c0ae8bf6f
++		{ &EV_AreaPortal_Open,			( Response )&AreaPortal::Open },
++		{ &EV_AreaPortal_Close,			( Response )&AreaPortal::Close },
+file assaultrifle.cpp c61b8070856752e9916c63823fe60bac783c71c9d042842100469e830e2897c4 cc2e8bcbec2dc5f1eaa1c2bfd576fc5195cc3a9fbad5371fac620cb8ebae059c crlf nl
+@ 127 1 2a55cb499f2f85d8
++	   { &EV_Weapon_Shoot, ( Response )&AssaultRifle::Shoot },
+file bacrodai.cpp 68a7f0a42a1850c45cf8f5bfe8545ed1ebcea792edcbc0da75482b54ed410872 3c0303221cb41f63ac4c13c39a8c6372427e8244841f8e691eddd1b26afc569c crlf nl
+@ 38 1 139968c439326452
++	   { &EV_Bacrodai_SpawnBat, ( Response )&Bacrodai::SpawnBat },
+file behavior.cpp c8f95fc9d1249c32f4f5921299f9f913f3d9b840e39f427960f0ff7399c06072 501dae171c93a6085eaa2ab639390cc949d9f79a106321468c7785f63f8a8d94 crlf nl
+@ 478 1 ba98fbbf5c8d189d
++		{ &EV_Behavior_Args,			( Response )&Idle::SetArgs },
+@ 681 1 ebe07b0ff689afc0
++		{ &EV_Behavior_Args,			( Response )&FireOnSight::SetArgs },
+@ 966 1 8732fda7acb29684
++		{ &EV_Behavior_Args,			( Response )&GotoPathNode::SetArgs },
+@ 1151 1 4f1a6f4a6e3b8845
++		{ &EV_Behavior_Args,			( Response )&Investigate::SetArgs },
+@ 1280 1 0d32f48b3ca7744b
++		{ &EV_Behavior_Args,			( Response )&Flee::SetArgs },
+@ 1546 1 d369cfe113984953
++		{ &EV_Behavior_Args,			( Response )&PlayAnim::SetArgs },
+@ 1613 1 dd368463566e9786
++		{ &EV_Behavior_Args,			( Response )&Wander::SetArgs },
+@ 1777 1 70b04d12f9a73c01
++		{ &EV_Behavior_Args,			( Response )&FindCover::SetArgs },
+@ 1984 1 45ae26b6251523ea
++		{ &EV_Behavior_Args,			( Response )&FindFlee::SetArgs },
+@ 2183 1 39f141e8a2a2a193
++		{ &EV_Behavior_Args,			( Response )&FindEnemy::SetArgs },
+@ 2417 1 a51848a2bda2c163
++		{ &EV_Behavior_Args,			( Response )&Hide::SetArgs },
+@ 2543 1 70b870c6ebc2ac48
++		{ &EV_Behavior_Args,			( Response )&FleeAndRemove::SetArgs },
+@ 2669 2 f7cfc421a1390878
++		{ &EV_Behavior_Args,			( Response )&AimAndShoot::SetArgs },
++		{ &EV_Behavior_AnimDone,	( Response )&AimAndShoot::AnimDone },
+@ 2917 2 afc2b591af7f6679
++		{ &EV_Behavior_Args,			( Response )&AimAndMelee::SetArgs },
++		{ &EV_Behavior_AnimDone,	( Response )&AimAndMelee::AnimDone },
+@ 3052 2 677f07aa0f7adb9a
++		{ &EV_Behavior_Args,			( Response )&Melee::SetArgs },
++		{ &EV_Behavior_AnimDone,	( Response )&Melee::AnimDone },
+@ 3165 1 6bfc9da8ccec8b22
++		{ &EV_Behavior_Args,			( Response )&Repel::SetArgs },
+@ 3298 4 ffdaaa73a81f3388
++		{ &EV_Behavior_Args,			( Response )&PickupAndThrow::SetArgs },
++		{ &EV_Behavior_AnimDone,	( Response )&PickupAndThrow::AnimDone },
++		{ &EV_PickupAndThrow_Pickup,( Response )&PickupAndThrow::Pickup },
++		{ &EV_PickupAndThrow_Throw,( Response )&PickupAndThrow::Throw },
+@ 3505 2 02ea4e2b6fe9a06f
++		{ &EV_Behavior_Args,			( Response )&Jump::SetArgs },
++		{ &EV_Behavior_AnimDone,	( Response )&Jump::AnimDone },
+@ 3830 1 25fb7b40cbefb384
++      { &EV_Behavior_Args,			( Response )&StrafeTo::SetArgs },
+@ 4123 1 e1fc7a5750afc947
++		{ &EV_Behavior_Args,			( Response )&Swim::SetArgs },
+@ 4232 1 d42413e574ece406
++		{ &EV_Behavior_Args,			( Response )&SwimCloseAttack::SetArgs },
+@ 4379 1 f48a07e105fce151
++		{ &EV_Behavior_Args,			( Response )&Fly::SetArgs },
+@ 4489 1 261481e57822b950
++		{ &EV_Behavior_Args,			( Response )&FlyCloseAttack::SetArgs },
+@ 4649 1 dd368463566e9786
++		{ &EV_Behavior_Args,			( Response )&Wander::SetArgs },
+@ 4761 1 d1011801b62b5418
++		{ &EV_Behavior_Args,			( Response )&WanderCloseAttack::SetArgs },
+@ 4909 1 d56d604d0b97ec42
++		{ &EV_Behavior_Args,			( Response )&GetCloseToEnemy::SetArgs },
+@ 5087 2 008969e2d531db10
++		{ &EV_Behavior_Args,			( Response )&PlayAnimSeekEnemy::SetArgs },
++		{ &EV_Behavior_AnimDone,	( Response )&PlayAnimSeekEnemy::AnimDone },
+file bouncingbetty.cpp b83ec5f7cbff24dbe1f87d0f9478ee39b3730ca9280331ec475ba282618b1785 c2b0aa205f8af351a6ae2a95fd598bec3282e8200f300ccf19d87132bf823a33 crlf nl
+@ 104 6 b7d3dfe461d78c92
++		{ &EV_Betty_CheckVicinity,		( Response )&BettyLauncher::CheckVicinity },
++		{ &EV_Activate,					( Response )&BettyLauncher::Launch },
++		{ &EV_Betty_Launch,				( Response )&BettyLauncher::Launch },
++		{ &EV_Betty_AttackFinished,	( Response )&BettyLauncher::AttackFinished },
++		{ &EV_Betty_Fire,					( Response )&BettyLauncher::ReleaseBetty },
++		{ &EV_Killed,  					( Response )&BettyLauncher::Killed },
+@ 256 2 fd1ca2e833f1b4e6
++		{ &EV_Betty_Detonate,			( Response )&BouncingBetty::Detonate },
++		{ &EV_Betty_Explode,				( Response )&BouncingBetty::Explode },
+@ 336 1 90fa58e8c98c94e4
++		{ &EV_Touch,					( Response )&BettySpike::SpikeTouch },
+file box.cpp b6bbb510c7b5376999a0867a444e66d57ede73224d3e41f35e872b6ac281f305 d8b3dbbeccde17910dd80173136bd38919ca5ca8f23313c23c516f6c728db0ed crlf nl
+@ 137 2 3ffd844ed1087300
++	   { &EV_Box_Think,			( Response )&Box::Falling },
++	   { &EV_Killed,				( Response )&Box::Killed },
+file bspline.cpp a37a041ddb52d6f86f1130aa2360b84493094faf0fc1d019343aed4329f6186a b9af59f871765ede946004f7fdc67909ca96d0bff154c490b4a7a04b244f7efd crlf nl
+@ 60 1 afb62f2d942cad28
++#include "bspline.h"
+@ 615 3 f815e1b6bed71a9b
++      { &EV_SplinePath_Create,     ( Response )&SplinePath::CreatePath },
++      { &EV_SplinePath_Loop,       ( Response )&SplinePath::SetLoop },
++      { &EV_SplinePath_Speed,      ( Response )&SplinePath::SetSpeed },
+file bspline.h 53fccfc262e42f109324edbd73be5109c7ff7e50a0854f841e54a56c86b9e586 27fb7f868de8095cab9421052258e3dca706e799e5cfabc3d781f869ae69c1d3 crlf nl
+@ 81 1 44fd31e0e0404479
++#include "vector.h"
+file camera.cpp a9c360a7e447a18dff54206f50dbc8e5ac0b0ee5f369be220ea389d9dfb47af9 0d8e76972cca009d6f9560a8f78a93a1bd0a8c110f1d75845427e66c90b6a095 crlf nl
+@ 255 37 550d29e3ace90f60
++	   { &EV_Camera_FollowingPath,	( Response )&Camera::FollowingPath },
++		{ &EV_Activate,					( Response )&Camera::StartMoving },
++		{ &EV_Camera_StartMoving,		( Response )&Camera::StartMoving },
++		{ &EV_Camera_StopMoving,		( Response )&Camera::StopMoving },
++		{ &EV_Camera_Pause,				( Response )&Camera::Pause },
++		{ &EV_Camera_Continue,			( Response )&Camera::Continue },
++		{ &EV_Camera_SetSpeed,			( Response )&Camera::SetSpeed },
++		{ &EV_Camera_SetDistance,		( Response )&Camera::SetDistance },
++		{ &EV_Camera_SetHeight,			( Response )&Camera::SetHeight },
++		{ &EV_Camera_SetYaw,				( Response )&Camera::SetYaw },
++		{ &EV_Camera_FixedYaw,			( Response )&Camera::FixedYaw },
++		{ &EV_Camera_RelativeYaw,		( Response )&Camera::RelativeYaw },
++		{ &EV_Camera_SetFOV,				( Response )&Camera::SetFOV },
++		{ &EV_Camera_Orbit,				( Response )&Camera::OrbitEvent },
++		{ &EV_Camera_Follow,				( Response )&Camera::FollowEvent },
++		{ &EV_Camera_Watch,				( Response )&Camera::WatchEvent },
++		{ &EV_Camera_NoWatch,			( Response )&Camera::NoWatchEvent },
++		{ &EV_Camera_LookAt,				( Response )&Camera::LookAt },
++		{ &EV_Camera_TurnTo,				( Response )&Camera::TurnTo },
++		{ &EV_Camera_MoveToEntity,  	( Response )&Camera::MoveToEntity },
++		{ &EV_Camera_MoveToPos,			( Response )&Camera::MoveToPos },
++		{ &EV_Camera_IgnoreAngles,		( Response )&Camera::IgnoreAngles },
++		{ &EV_Camera_UseAngles,		   ( Response )&Camera::UseAngles },
++		{ &EV_Camera_SplineAngles,		( Response )&Camera::SplineAngles },
++		{ &EV_Camera_NormalAngles,		( Response )&Camera::NormalAngles },
++		{ &EV_Camera_FixedPosition,	( Response )&Camera::FixedPosition },
++		{ &EV_Camera_NoFixedPosition,	( Response )&Camera::NoFixedPosition },
++		{ &EV_Camera_JumpCut,	      ( Response )&Camera::JumpCut },
++		{ &EV_Camera_JumpTime,	      ( Response )&Camera::JumpTime },
++		{ &EV_Camera_Pan,    	      ( Response )&Camera::PanEvent },
++		{ &EV_Camera_StopPan,    	   ( Response )&Camera::StopPanEvent },
++		{ &EV_Camera_PanSpeed,    	   ( Response )&Camera::PanSpeedEvent },
++		{ &EV_Camera_PanMax,    	   ( Response )&Camera::PanMaxEvent },
++		{ &EV_Camera_SetPanAngles,    ( Response )&Camera::SetPanAngles },
++		{ &EV_Camera_SetNextCamera,   ( Response )&Camera::SetNextCamera },
++		{ &EV_Camera_SetOverlay,      ( Response )&Camera::SetOverlay },
++		{ &EV_Camera_SetThread,       ( Response )&Camera::SetThread },
+@ 1435 22 2486f8955d2cb292
++      { &EV_CameraManager_NewPath,         ( Response )&CameraManager::NewPath },
++      { &EV_CameraManager_SetPath,         ( Response )&CameraManager::SetPath },
++      { &EV_CameraManager_SetTargetName,   ( Response )&CameraManager::SetTargetName },
++      { &EV_CameraManager_SetTarget,       ( Response )&CameraManager::SetTarget },
++      { &EV_CameraManager_SetPath,         ( Response )&CameraManager::SetPath },
++      { &EV_CameraManager_AddPoint,        ( Response )&CameraManager::AddPoint },
++      { &EV_CameraManager_ReplacePoint,    ( Response )&CameraManager::ReplacePoint },
++      { &EV_CameraManager_DeletePoint,     ( Response )&CameraManager::DeletePoint },
++      { &EV_CameraManager_MovePlayer,      ( Response )&CameraManager::MovePlayer },
++      { &EV_CameraManager_NextPoint,       ( Response )&CameraManager::NextPoint },
++      { &EV_CameraManager_PreviousPoint,   ( Response )&CameraManager::PreviousPoint },
++      { &EV_CameraManager_ShowPath,        ( Response )&CameraManager::ShowPath },
++      { &EV_CameraManager_HidePath,        ( Response )&CameraManager::HidePath },
++      { &EV_CameraManager_PlayPath,        ( Response )&CameraManager::PlayPath },
++      { &EV_CameraManager_LoopPath,        ( Response )&CameraManager::LoopPath },
++      { &EV_CameraManager_StopPlayback,    ( Response )&CameraManager::StopPlayback },
++      { &EV_CameraManager_Watch,           ( Response )&CameraManager::Watch },
++      { &EV_CameraManager_NoWatch,         ( Response )&CameraManager::NoWatch },
++      { &EV_CameraManager_Speed,           ( Response )&CameraManager::Speed },
++      { &EV_CameraManager_Save,            ( Response )&CameraManager::Save },
++      { &EV_CameraManager_Load,            ( Response )&CameraManager::Load },
++      { &EV_CameraManager_SaveMap,         ( Response )&CameraManager::SaveMap },
+file chaingun.cpp 7ee83e34ee846017b06160c4252b4100f86003435ecb47151ce5bbda76a86b07 bbba459714c6b571f3d2d599b6b7852da30fe2dbb64b2c752312d96a850bec2c crlf nonl
+@ 182 2 a22683ed2177c878
++	   { &EV_Touch,				( Response )&Grenade::Grenade_Touch },
++	   { &EV_Grenade_Explode,	( Response )&Grenade::Explode },
+@ 321 1 fda5efbb0d794b03
++	   { &EV_Weapon_Shoot,           ( Response )&ChainGun::Shoot },
+file class.cpp e47949e2f3d49340220e57b44643fc8f80ccae7e8f58e1701caae4d85ceb736e 2ae6078c52caa67c4905004a86c7eaf968bd38f56df8ab8946bee0fb08be0ecd crlf nl
+@ 83 0 -
++#include <new>
+@ 88 1 135f8c742185ced3
++#include "LINKLIST.H"
+@ 420 1 61ef3ce2d682875e
++// The original release prefix was four bytes, which misaligns LP64 objects.
++// Keep accounting and guard words while returning a 16-byte-aligned address.
++struct ClassAllocationHeader
++   {
++   size_t size;
++   size_t marker;
++   };
+@ 422 3 f99cd9a998bf2379
++EXPORT_FROM_DLL void *Class::operator new(size_t size)
++   {
++   const size_t overhead = sizeof(ClassAllocationHeader) + sizeof(unsigned);
++   if (size > size_t(0x7fffffff) - overhead)
++      throw std::bad_alloc();
++   const size_t total = size + overhead;
++   char *base = ::new char[total];
++   // Portability: objects start zeroed. 1998 code relies on fresh memory being
++   // zero (e.g. Entity::SetEntNum's "if ( edict )" when a save game recreates
++   // objects); macOS's allocator returns recycled memory.
++   memset(base, 0, total);
++   ClassAllocationHeader *header = reinterpret_cast<ClassAllocationHeader *>(base);
++   header->size = total;
++   header->marker = 0x12348765;
++   unsigned footer = 0x56784321;
++   memcpy(base + total - sizeof(footer), &footer, sizeof(footer));
++   totalmemallocated += int(total);
++   numclassesallocated++;
++   return base + sizeof(ClassAllocationHeader);
++   }
+@ 426 7 ee0474289b37c929
++EXPORT_FROM_DLL void Class::operator delete(void *pointer)
++   {
++   if (!pointer) return;
++   char *base = static_cast<char *>(pointer) - sizeof(ClassAllocationHeader);
++   ClassAllocationHeader *header = reinterpret_cast<ClassAllocationHeader *>(base);
++   unsigned footer;
++   memcpy(&footer, base + header->size - sizeof(footer), sizeof(footer));
++   assert(header->marker == 0x12348765 && footer == 0x56784321);
++   totalmemallocated -= int(header->size);
++   numclassesallocated--;
++   ::delete[] base;
++   }
+@ 434 41 edee48d146fca423
+file class.h 04918f8bdb65324f1f9a0e7edc7ec39309100dc6067d7a8997bc4b0fa86b5b6b cfc436e9ca549b5157179996aa1448c8d411ec92239d82985330ecaec17d19ec crlf nl
+@ 342 4 35742455c396588c
++
++
++
+@ 379 44 6973486260090724
+file console.cpp c3c2efd8e03dadde7544136ca73e508d206b107588209e1a53c66afa09946d29 cdcbbda6f939034689f9907cf18110bca2cc1970c5591309b0005e58f49f30a2 crlf nl
+@ 228 1 1d93000b6f9786c7
++#include "player.h"
+@ 238 3 942781bd078fe253
++      { &EV_Console_Activate,				( Response )&Console::Activate },
++      { &EV_Trigger_Effect,				( Response )&Console::Activate },
++      { &EV_Use,                       ( Response )&Console::Use },
+@ 460 29 cc433af161148de1
++      { &EV_ConsoleManager_ProcessCommand,      ( Response )&ConsoleManager::ProcessCmd },
++      { &EV_ConsoleManager_ProcessVariable,     ( Response )&ConsoleManager::ProcessVar },
++      { &EV_ConsoleManager_ConPositionPositive, ( Response )&ConsoleManager::ConsolePositionPositive },
++      { &EV_ConsoleManager_ConPositionNegative, ( Response )&ConsoleManager::ConsolePositionNegative },
++      { &EV_ConsoleManager_ConPositionReturn,   ( Response )&ConsoleManager::ConsolePositionReturn },
++      { &EV_ConsoleManager_ConMenuInfo,         ( Response )&ConsoleManager::ConsoleMenuInfo },
++      { &EV_ConsoleManager_ConPrint,			   ( Response )&ConsoleManager::ConsolePrint },
++      { &EV_ConsoleManager_ConPrint,			   ( Response )&ConsoleManager::ConsolePrint },
++      { &EV_ConsoleManager_ConNewline,			   ( Response )&ConsoleManager::ConsoleNewline },
++      { &EV_ConsoleManager_ConLayout,			   ( Response )&ConsoleManager::ConsoleLayout },
++      { &EV_ConsoleManager_ConLayoutFile, 	   ( Response )&ConsoleManager::ConsoleLayoutFile },
++      { &EV_ConsoleManager_ConAppLayout,			( Response )&ConsoleManager::ConsoleAppLayout },
++      { &EV_ConsoleManager_ConClearLayout,		( Response )&ConsoleManager::ConsoleClearLayout },
++      { &EV_ConsoleManager_ConVirtualWidth,	   ( Response )&ConsoleManager::ConsoleVirtualWidth },
++      { &EV_ConsoleManager_ConVirtualHeight,	   ( Response )&ConsoleManager::ConsoleVirtualHeight },
++      { &EV_ConsoleManager_ConFraction,   	   ( Response )&ConsoleManager::ConsoleFraction },
++      { &EV_ConsoleManager_ConDeactivate, 	   ( Response )&ConsoleManager::ConsoleDeactivate },
++      { &EV_ConsoleManager_ConActivate, 	      ( Response )&ConsoleManager::ConsoleActivate },
++      { &EV_ConsoleManager_ConRows,       	   ( Response )&ConsoleManager::ConsoleRows },
++      { &EV_ConsoleManager_ConColumns, 	      ( Response )&ConsoleManager::ConsoleColumns },
++      { &EV_ConsoleManager_ConClear,    	      ( Response )&ConsoleManager::ConsoleClear },
++      { &EV_ConsoleManager_ConLoadMenuFile,     ( Response )&ConsoleManager::ConsoleLoadMenuFile },
++      { &EV_ConsoleManager_ConFocus,            ( Response )&ConsoleManager::ConsoleFocus },
++      { &EV_ConsoleManager_ConForeground,       ( Response )&ConsoleManager::ConsoleForeground },
++      { &EV_ConsoleManager_MenuActive,          ( Response )&ConsoleManager::ConsoleMenuActive },
++      { &EV_ConsoleManager_MenuInactive,        ( Response )&ConsoleManager::ConsoleMenuInactive },
++      { &EV_ConsoleManager_ConStatusBar,        ( Response )&ConsoleManager::ConsoleStatusBar },
++      { &EV_ConsoleManager_ConStatusBarValue,   ( Response )&ConsoleManager::ConsoleStatusBarValue },
++      { &EV_ConsoleManager_ConKickUsers,        ( Response )&ConsoleManager::ConsoleKickUsers },
+file container.h c197f62c4712da740c226ae13d33feed7a73d38017d9ddfc03a5f3c460018c44 ee6d6389e11c219d5a116d55d6b6510e4aa4cba9d638cbefa8225b6170e6d183 crlf nl 373-380
+@ 94 1 1d790b72583010c9
++		int		NumObjects( void ) const;
+@ 96 6 ff1def14c5cc323e
++		void		SetObjectAt( int index, const Type& obj );
++		int		AddObject( const Type& obj );
++		int		AddUniqueObject( const Type& obj );
++		void  	AddObjectAt( int index, const Type& obj );
++		int		IndexOfObject( const Type& obj );
++		qboolean	ObjectInList( const Type& obj );
+@ 103 0 -
++        const Type& ObjectAt( int index ) const;
+@ 105 1 f8cd75da9d10f0fd
++		void		RemoveObject( const Type& obj );
+@ 199 1 928c9d2fca649a8f
++	) const
+@ 250 1 a6fd1302fb4da34a
++	const Type& obj
+@ 265 1 a6fd1302fb4da34a
++	const Type& obj
+@ 288 1 a6fd1302fb4da34a
++	const Type& obj
+@ 304 1 a6fd1302fb4da34a
++	const Type& obj
+@ 325 1 a6fd1302fb4da34a
++	const Type& obj
+@ 345 1 a6fd1302fb4da34a
++	const Type& obj
+@ 371 0 -
++
++template< class Type >
++inline const Type& Container<Type>::ObjectAt(int index) const
++   {
++   if (index <= 0 || index > numobjects)
++      gi.error("Container::ObjectAt const : index out of range");
++   return objlist[index - 1];
++   }
+@ 425 1 a6fd1302fb4da34a
++	const Type& obj
+file ctf.cpp f74df2c13bd00f82937e07fb7235f7dab158406805c529f54dc49057be594efa f7dca70d9ba54da402d23eb268a4c6bba77a6e9c59afd6b8fa57f1d48a0e7a1e crlf nl
+@ 1045 2 c77786ce4b49bdcc
++      { &EV_Item_Pickup,      (Response)&CTF_Flag::PickupFlag },
++      { &EV_Flag_Reset,       (Response)&CTF_Flag::ResetFlag },
+@ 1336 1 c9e3096708ab839d
++      { &EV_Tech_Timeout, ( Response )&CTF_Tech::Timeout },
+@ 1516 1 49bdd3838acfad38
++		{ &EV_Tech_Regenerate, (Response)&CTF_Tech_Regeneration::Regenerate },
+@ 1664 1 12b73a02e385beeb
++		{ &EV_Tech_Damage, (Response)&CTF_Tech_DeathQuad::Damage },
+file ctf_turret.cpp 4a69686fc694456244b27b89a253ab4334f150437d8d72052dbe664ae3b3f8df c0beca6155b7c310e40a2e0ea1b0ccafe8c0196feed49a0c6ed00546153c9905 crlf nl
+@ 71 1 401ee6803abdf420
++	   { &EV_Use,						      ( Response )&CTFTurret::DriverUse },
+@ 185 1 bc737a68e4c8acb7
++	   { &EV_Use,						      ( Response )&CTFDrivableTurret::DriverUse },
+file deadbody.cpp bc90a3ab510fadef0f8b3f9bf356d6155a6bc8cbf729b180f0384798e866546a d9e932d39d799b9272c10445687201bfbc0e99202725992ea2df4bc03e646d67 crlf nl
+@ 63 1 8cb22f33f0bdb2c0
++      { &EV_Gib,      ( Response )&Deadbody::GibEvent },
+file doors.cpp 5c7aec538cf290e57aba06e61be3085a3a0f690761e2b068c23ee3fecbd1ad5b fbb728630a36b67c38065fcca33347494769aa1255d73844204b84268fc52a8d crlf nl
+@ 281 16 483ce3a7e066fde0
++		{ &EV_Door_TriggerFieldTouched,  ( Response )&Door::FieldTouched },
++	   { &EV_Trigger_Effect,			   ( Response )&Door::TryOpen },
++	   { &EV_Activate,			         ( Response )&Door::TryOpen },
++	   { &EV_Door_TryOpen,	            ( Response )&Door::TryOpen },
++	   { &EV_Door_Close,		            ( Response )&Door::Close },
++	   { &EV_Door_Open,		            ( Response )&Door::Open },
++	   { &EV_Door_CloseEnd,	            ( Response )&Door::CloseEnd },
++		{ &EV_Door_OpenEnd,	            ( Response )&Door::OpenEnd },
++	   { &EV_Door_Fire,		            ( Response )&Door::DoorFire },
++	   { &EV_Door_Link,		            ( Response )&Door::LinkDoors },
++	   { &EV_Door_SetTime,	            ( Response )&Door::SetTime },
++	   { &EV_Use,							   ( Response )&Door::DoorUse },
++	   { &EV_Killed,						   ( Response )&Door::DoorFire },
++	   { &EV_Blocked,						   ( Response )&Door::DoorBlocked },
++	   { &EV_Door_Lock,		            ( Response )&Door::LockDoor },
++	   { &EV_Door_Unlock,		         ( Response )&Door::UnlockDoor },
+@ 1083 2 5ea22eae0f4674f7
++	   { &EV_Door_DoClose,		            ( Response )&RotatingDoor::DoClose },
++	   { &EV_Door_DoOpen,		            ( Response )&RotatingDoor::DoOpen },
+@ 1178 2 3f19fe875236ec49
++	   { &EV_Door_DoClose,		            ( Response )&SlidingDoor::DoClose },
++	   { &EV_Door_DoOpen,		            ( Response )&SlidingDoor::DoOpen },
+@ 1261 5 f6ad78305408df94
++	   { &EV_ScriptDoor_DoInit,		      ( Response )&ScriptDoor::DoInit },
++	   { &EV_Door_DoClose,		            ( Response )&ScriptDoor::DoClose },
++	   { &EV_Door_DoOpen,		            ( Response )&ScriptDoor::DoOpen },
++	   { &EV_ScriptDoor_SetOpenThread,           ( Response )&ScriptDoor::SetOpenThread },
++	   { &EV_ScriptDoor_SetCloseThread,          ( Response )&ScriptDoor::SetCloseThread },
+file earthquake.cpp c5f7e66f8b6fa902a6b4a5e13ca6c4b9c0645481b45bebd7e44b5552377cd856 121a9a9db50c7a9d11810960988428397bbe6927a8f8a61315238031f32da8e1 crlf nl
+@ 72 2 f11210d5c7246ac9
++      { &EV_Trigger_Effect,				( Response )&Earthquake::Activate },
++      { &EV_Earthquake_Deactivate,     ( Response )&Earthquake::Deactivate },
+file entity.cpp 3fbee34e38288ee972076ca95e9fe5b5d82f4ff53ae878d720c603d72e38be33 d9c7a42ea52d3e49a98a4611b1181e535a20581e5a3ee649217f38a8f9be3e2d crlf nl
+@ 1150 26 4e1e9a2969c390a4
++		{ &EV_Damage,				( Response )&Entity::DamageEvent },
++      { &EV_Kill, 				( Response )&Entity::Kill },
++	   { &EV_FadeOut,				( Response )&Entity::FadeOut },
++	   { &EV_Fade,				   ( Response )&Entity::Fade },
++	   { &EV_Hide,					( Response )&Entity::EventHideModel },
++	   { &EV_Show,					( Response )&Entity::EventShowModel },
++	   { &EV_BecomeSolid,		( Response )&Entity::BecomeSolid },
++	   { &EV_BecomeNonSolid,	( Response )&Entity::BecomeNonSolid },
++	   { &EV_Ghost,	         ( Response )&Entity::Ghost },
++	   { &EV_PlaySound,			( Response )&Entity::PlaySound },
++	   { &EV_StopSound,			( Response )&Entity::StopSound },
++		{ &EV_GravityAxis,		( Response )&Entity::GravityAxisEvent },
++	   { &EV_Bind,					( Response )&Entity::BindEvent },
++	   { &EV_Unbind,				( Response )&Entity::EventUnbind },
++	   { &EV_JoinTeam,			( Response )&Entity::JoinTeam },
++	   { &EV_QuitTeam,			( Response )&Entity::EventQuitTeam },
++	   { &EV_SetHealth,			( Response )&Entity::SetHealth },
++	   { &EV_SetSize,				( Response )&Entity::SetSize },
++		{ &EV_SetScale,			( Response )&Entity::SetScale },
++	   { &EV_SetAlpha,			( Response )&Entity::SetAlpha },
++	   { &EV_SetOrigin,			( Response )&Entity::SetOrigin },
++	   { &EV_SetTargetName,		( Response )&Entity::SetTargetName },
++	   { &EV_SetTarget,			( Response )&Entity::SetTarget },
++	   { &EV_SetKillTarget,		( Response )&Entity::SetKillTarget },
++	   { &EV_SetAngles,			( Response )&Entity::SetAngles },
++      { &EV_SetMass,          ( Response )&Entity::SetMassEvent },
+@ 1177 2 cb938a0d70f3f278
++		{ &EV_CourseAngles,		( Response )&Entity::CourseAnglesEvent },
++		{ &EV_SmoothAngles,		( Response )&Entity::SmoothAnglesEvent },
+@ 1180 29 d56754dfbc90886a
++	   { &EV_RegisterAlias,	   ( Response )&Entity::RegisterAlias },
++	   { &EV_RegisterAliasAndCache, ( Response )&Entity::RegisterAliasAndCache },
++	   { &EV_RandomSound,	   ( Response )&Entity::RandomSound },
++	   { &EV_EntitySound,	   ( Response )&Entity::EntitySound },
++	   { &EV_RandomEntitySound,( Response )&Entity::RandomEntitySound },
++      { &EV_RandomGlobalEntitySound, ( Response )&Entity::RandomGlobalEntitySoundEvent },
++	   { &EV_StopEntitySound,	( Response )&Entity::StopEntitySound },
++      { &EV_Anim,             ( Response )&Entity::AnimEvent },
++	   { &EV_StartAnimating,	( Response )&Entity::StartAnimatingEvent },
++		{ &EV_NextAnim,			( Response )&Entity::NextAnimEvent },
++		{ &EV_NextFrame,			( Response )&Entity::NextFrameEvent },
++		{ &EV_PrevFrame,			( Response )&Entity::PrevFrameEvent },
++		{ &EV_SetFrame,			( Response )&Entity::SetFrameEvent },
++		{ &EV_StopAnim,			( Response )&Entity::StopAnimatingEvent },
++		{ &EV_EndAnim,				( Response )&Entity::EndAnimEvent },
++		{ &EV_Model,				( Response )&Entity::SetModelEvent },
++      { &EV_SetLight,			( Response )&Entity::SetLight },
++      { &EV_LightOn,				( Response )&Entity::LightOn },
++      { &EV_LightOff,		   ( Response )&Entity::LightOff },
++      { &EV_LightRed,		   ( Response )&Entity::LightRed },
++      { &EV_LightGreen,		   ( Response )&Entity::LightGreen },
++      { &EV_LightBlue,		   ( Response )&Entity::LightBlue },
++      { &EV_LightRadius,	   ( Response )&Entity::LightRadius },
++      { &EV_Tesselate,	      ( Response )&Entity::Tesselate },
++      { &EV_EntityFlags,	   ( Response )&Entity::Flags },
++      { &EV_EntityEffects,	   ( Response )&Entity::Effects },
++      { &EV_EntityRenderEffects,	   ( Response )&Entity::RenderEffects },
++	   { &EV_RandomPHSSound,	( Response )&Entity::RandomPHSSound },
++	   { &EV_PHSSound,	      ( Response )&Entity::PHSSound },
+@ 1210 23 6e90ef8227e172c1
++		{ &EV_WeaponSound,		( Response )&Entity::WeaponSound },
++		{ &EV_MovementSound,		( Response )&Entity::MovementSound },
++		{ &EV_PainSound,			( Response )&Entity::PainSound },
++		{ &EV_DeathSound,			( Response )&Entity::DeathSound },
++		{ &EV_BreakingSound,		( Response )&Entity::BreakingSound },
++		{ &EV_DoorSound,			( Response )&Entity::DoorSound },
++		{ &EV_MutantSound,		( Response )&Entity::MutantSound },
++		{ &EV_VoiceSound,			( Response )&Entity::VoiceSound },
++		{ &EV_MachineSound,		( Response )&Entity::MachineSound },
++		{ &EV_RadioSound,			( Response )&Entity::RadioSound },
++	   { &EV_SpawnParticles,	( Response )&Entity::SpawnParticles },
++	   { &EV_GroupModelEvent,	( Response )&Entity::GroupModelEvent },
++      { &EV_DialogEvent,	   ( Response )&Entity::DialogEvent },
++      { &EV_ProcessInitCommands,( Response )&Entity::ProcessInitCommandsEvent },
++      { &EV_Attach,           ( Response )&Entity::AttachEvent },
++      { &EV_AttachModel,      ( Response )&Entity::AttachModelEvent },
++      { &EV_Detach,           ( Response )&Entity::DetachEvent },
++      { &EV_TakeDamage,       ( Response )&Entity::TakeDamageEvent },
++      { &EV_NoDamage,         ( Response )&Entity::NoDamageEvent },
++      { &EV_SetSkin,          ( Response )&Entity::SetSkinEvent },
++      { &EV_Lightoffset,      ( Response )&Entity::Lightoffset },
++      { &EV_Minlight,         ( Response )&Entity::Minlight },
++      { &EV_Gravity,          ( Response )&Entity::Gravity },
+@ 1234 4 fc94d30a500846c3
++	   { &EV_Shatter_MinSize,	( Response )&Entity::SetShatterMinSize },
++	   { &EV_Shatter_MaxSize,	( Response )&Entity::SetShatterMaxSize },
++	   { &EV_Shatter_Thickness,( Response )&Entity::SetShatterThickness },
++	   { &EV_Shatter_Percentage,( Response )&Entity::SetShatterPercentage },
+@ 1239 3 f48153353de7d6e7
++	   { &EV_UseBoundingBox,   ( Response )&Entity::UseBoundingBoxEvent },
++	   { &EV_Hurt,             ( Response )&Entity::HurtEvent },
++	   { &EV_IfSkill,          ( Response )&Entity::IfSkillEvent },
+@ 1243 2 0b8f0d1307992fac
++      { &EV_GetEntName,       ( Response )&Entity::GetEntName },
++      { &EV_Censor,           ( Response )&Entity::Censor },
+file eonandpeon.cpp 4f9933c0443669fc8369c0134d6a1dd7ef23ba0b18a96ce83f42c4d65748e88e de24e3a3dc4e0b54f4b571530608fc8c60823fb0832e7e18883e057f09458516 crlf nl
+@ 65 1 538248585417d412
++      { &EV_Touch,                           ( Response )&EonBomb::EonBombTouch },
+@ 117 2 0dea6890fff94899
++	   { &EV_EonAndPeon_SpawnGoo, ( Response )&EonAndPeon::SpawnGoo },
++	   { &EV_Killed,					( Response )&EonAndPeon::Killed },
+file explosion.cpp 4d584026a81cc5e8cc84b59bf87bb342d2baac4fb7f19c0674f395eba3c424bb 119ceefd576e1fb08bbec52d82a04f13fde6a07ebc5d527f22f65505316f05b2 crlf nl
+@ 360 1 fe6f4839db659521
++		{ &EV_Trigger_Effect,	( Response )&Exploder::MakeExplosion },
+@ 425 1 10eade25a7fcc463
++		{ &EV_Trigger_Effect,	( Response )&MultiExploder::MakeExplosion },
+file fists.cpp a7c93fde364dedd460999569b3ca30710c33484ca94d9e5edcfd91147d6f5a99 268d33ab1dd075119e77e65714ec546ecb4c623dff3d36d734f8f254109322c3 crlf nl
+@ 131 1 4f745e61d6a62167
++	   { &EV_Weapon_Shoot, ( Response )&Fists::Shoot },
+file g_local.h df7ae9830bc28b12cbd49bde56cdb7407c08558185904916d3419ac1b05c3ae5 83b3bca9ba9a8a12c996210a68bff7f418170f34804280811cc737ed8e22591c crlf nl
+@ 360 0 -
++
++// Templates require this non-dependent engine import to be declared first.
++extern game_import_t gi;
+@ 488 1 135f8c742185ced3
++#include "LINKLIST.H"
+file g_main.cpp 49c34cb329d3038fb0cadd853f806b2effb3daa46be46137d69ec2233cd63186 7c298c08a760709591793035e891d3453287b68581715f26c7f1b38b44b8194c crlf nl
+@ 599 1 1cd21006d081865c
++#include "entity.h"
+@ 739 1 ea17f29a5c59f1ef
++	vsnprintf( G_ErrorMessage, sizeof(G_ErrorMessage), fmt, argptr );
+@ 742 2 116b280ef3e79181
++   // Let the installed engine error handler report failures in debug builds.
+@ 761 1 559695b13545e0e2
++	ServerError( "%s", G_ErrorMessage );
+@ 1418 0 -
++extern "C"
++#if defined(__GNUC__)
++__attribute__((visibility("default")))
++#endif
+file g_phys.cpp f8cec052d5ae321c666a99a5c98ea8becafb9b4e62c1273d07d623dad6744bf5 35ea287999d0467c601b1039d4932168bac268320ad740115bd5f81c0da11966 crlf nl
+@ 467 1 2caa35e2668856ed
++	const Vector& normal,
+file g_spawn.cpp b9c0bcf9807879db2848934def3299d3bca39e45c66065ac9ac4781c6b8191c6 6d43083894a60b46c40b9d3f34cdfedb6c8cf5e33b06a467fec7c8a1b87b556f crlf nl
+@ 245 1 1cd21006d081865c
++#include "entity.h"
+@ 343 1 5984a3a757f6064e
++   const SpawnArgs &otherlist
+@ 348 1 56b10f6dfd949fbb
++   const SpawnArg *arg2;
+@ 355 1 154d53a287e25a56
++      arg2 = &otherlist.argList.ObjectAt( i );
+@ 367 1 839b9d9fef47be04
++	const SpawnArgs &otherlist
+@ 372 1 56b10f6dfd949fbb
++   const SpawnArg *arg2;
+@ 381 1 154d53a287e25a56
++      arg2 = &otherlist.argList.ObjectAt( i );
+@ 394 1 c81b60131755fabf
++   ) const
+@ 495 1 7ffa9923260df627
++   const SpawnArgGroup &group
+@ 499 1 7aac391887967ea8
++   const SpawnArgs *arg;
+@ 506 1 027061da88a4761d
++      arg = &group.spawnArgList.ObjectAt( i );
+@ 514 1 64a3cda8d580b812
++	const SpawnArgGroup &group
+@ 518 1 7aac391887967ea8
++   const SpawnArgs *arg;
+@ 525 1 027061da88a4761d
++      arg = &group.spawnArgList.ObjectAt( i );
+file g_spawn.h 505a85676da57c35974630a80aca74d599a5fc89edd17371b1e65dca78aff226 9f3e3bb870979fe06ba79f9308f8a3ec7c2386ba7b75fef3ecd0c654e62e9b63 crlf nl
+@ 137 2 32641247db5e37a0
++                     SpawnArgs( const SpawnArgs &arglist );
++      int            NumArgs( void ) const;
+@ 141 1 d27722e6556143c3
++		void           operator=( const SpawnArgs &a );
+@ 169 1 8c9743bdf731f05e
++                     SpawnArgGroup( const SpawnArgGroup &group );
+@ 173 1 26f2899040da4729
++		void           operator=( const SpawnArgGroup &a );
+file g_utils.cpp 4789cf2f505a58936264b2b8818850c45c3fe650124ec756e58b1246cf8881e7 0d0249cde383cc4e83c3fcbeaf17e495fca29c6aa3c072611f2b6d1ed41af536 crlf nl
+@ 256 0 -
++#ifdef _WIN32
+@ 257 0 -
++#endif
+@ 403 4 3dd9c97ca89acf8b
++   Vector start,
++   Vector end,
++   Vector mins,
++   Vector maxs,
+@ 465 4 c4ff644d0798f759
++	Vector start, 
++	Vector mins, 
++	Vector maxs, 
++	Vector end, 
+@ 509 4 c4ff644d0798f759
++	Vector start, 
++	Vector mins, 
++	Vector maxs, 
++	Vector end, 
+file g_utils.h c6d09e19f3bd52d4fc091613242bfade17402cb2947c44f5eea9f1d57d0caae7 6674285b26ccfba7624a836baa4183bd920eefdb936ec86fdc099bb596907480 crlf nl
+@ 96 1 af10af36c05c8cff
++EXPORT_FROM_DLL void       G_CalcBoundsOfMove( Vector start, Vector end, Vector mins, Vector maxs, Vector *minbounds, Vector *maxbounds );
+@ 99 1 9dd3e02712e22ca8
++EXPORT_FROM_DLL trace_t		G_Trace( Vector start, Vector mins, Vector maxs, Vector end, Entity *passent, int contentmask, const char *reason );
+@ 101 1 dc01578a82613359
++EXPORT_FROM_DLL trace_t		G_FullTrace( Vector start, Vector mins, Vector maxs, Vector end, float radius, Entity *passent, int contentmask,	const char *reason );
+file game.h 48f0bed75d7c6a6e8e78aa2204b5003c36149eec2f6ea201af49856f8be09e47 321f7fb9fd39f077bf89221891321c310000e030b7abb63a9578c5dde3140cdb crlf nl
+@ 563 1 f20d0c35c3b78249
++game_export_t *GetGameAPI (game_import_t *import);
+file genericbullet.cpp e477159fbe1c5b0f77abd4393e8c099690aa042aeb52af664490f694a0ddf703 a0294236715d3d908b20374de185ce32d5a3380dc415219baf0ba48e9979c41e crlf nl
+@ 75 1 648ce6228de7dd3f
++	   { &EV_Weapon_Shoot, ( Response )&GenericBullet::Shoot },
+@ 100 1 b7b51c8b5e199f3a
++	   { &EV_Weapon_Shoot, ( Response )&ReconahGun::Shoot },
+@ 122 1 1c1bd78ac58aa996
++	   { &EV_Weapon_Shoot, ( Response )&BeeGun::Shoot },
+file genericrocket.cpp 49c7cc4960aa879800f44f3d7211d3ff1feb5ab3632b624111923c32668f31eb 79cf17ac291de7641dafefb7160e9c8467990bc729044cfca434e9978bb247ac crlf nl
+@ 34 1 01d0451689eed84d
++	   { &EV_Weapon_Shoot,  ( Response )&GenericRocket::Shoot },
+file gibs.cpp b1a05557e9e40424eb818293a56daf7b48dc2e586bc18d6e7e4884d973366b68 5fcd07a1a485fdab7d8dad326d6f6d1d1501e32b03c10c7910a98fe4347ec43f crlf nl
+@ 96 2 59320a43963bcae4
++      { &EV_ThrowGib, ( Response )&Gib::Throw },
++      { &EV_Touch,    ( Response )&Gib::Splat },
+file glowstick.cpp f4e5b2e27a18d4a404a80907c0153b3f247577480dea2b7724ad6800aad10b51 5ad0a36e835886e3594570b8b827c075a9a7dd85d585d57e22e26814a33aefd3 crlf nl
+@ 67 1 fff6a745a58c4e62
++      { &EV_InventoryItem_Use,				( Response )&GlowStick::Use },
+file grapple.cpp 2f2e2e50cead06f5fe60bec47f3df737c4e60fef77fb46e1355e5a17ac3907c0 dc59d0a4e9a876752d256a369aaae1127e9861dd3188668bf7ca118cbc827fda crlf nonl
+@ 54 1 668f603afbfc1808
++		{ &EV_Touch,					(Response)&Hook::Touch }, 
+@ 178 2 d1a7a4f86766e3a6
++		{ &EV_Grapple_UpdateBeam,	( Response )&Grapple::UpdateBeam },
++		{ &EV_Weapon_Shoot,			( Response )&Grapple::Shoot },
+file gravpath.cpp ae7049ee9079df3d7d4e281e8dd582b5bbde28e371f16c08d8a12ce0a954570f 66f4665fc0645961699a6b475085dbd8abd9fc65a1c64fa8892dd4de52ca1dee crlf nl
+@ 209 3 3faa4c72572eb29d
++      { &EV_GravPath_Create,           ( Response )&GravPathNode::CreatePath },
++      { &EV_GravPath_Activate,         ( Response )&GravPathNode::Activate },
++      { &EV_GravPath_Deactivate,       ( Response )&GravPathNode::Deactivate },
+@ 336 1 5f13177e4c365ff5
++      { &EV_DrawGravPath, (Response)&GravPath::DrawPath },
+file health.cpp 05148ba9604a9f2870dcaecc4cec6ee248d6574206893a89ca260681b9be65ca 8941456235a217b10c16cc2a4b297da03faaf4ab770b067cd680a2eed0017d22 crlf nl
+@ 93 1 ba95a29680e2b727
++      { &EV_Item_Pickup,      				( Response )&Health::PickupHealth },
+file heligun.cpp 3a2486966fc06a042dea1b9e6622d1d17371ea36f62c5890e55ead680acf1781 3195e3744aaf53eef410059b8165531e54318bc8c5b534bc88b8ab842d23368b crlf nl
+@ 63 1 0176cd32e6c81698
++	   { &EV_Weapon_Shoot,           ( Response )&HeliGun::Shoot },
+file inventoryitem.cpp 46a3656105288e1d923cf380056d6b8bc9fe861ef4092e9f5dde119e93572237 2fbd39b2288b472b3af680c5e970bf65775a33709c2a2d0f29f192bdbfa5bb5f crlf nl
+@ 46 1 0d70f5b56c84c470
++      { &EV_InventoryItem_Use,   (Response)&InventoryItem::Use },
+file item.cpp c1ca2c7855707a722c5802283e5649b8ff01bb09e80aee705a9c64fc3a6db64f ab8fc42ff1a4d3f6738135db202d02a8c9702f70b3eb7dd052138d766056637b crlf nl
+@ 202 11 f691289c0b9fca55
++		{ &EV_Trigger_Effect,	   ( Response )&Item::ItemTouch },
++	   { &EV_Item_DropToFloor,	   ( Response )&Item::DropToFloor },
++	   { &EV_Item_Respawn,		   ( Response )&Item::Respawn },
++	   { &EV_Item_SetAmount,      ( Response )&Item::SetAmount },
++	   { &EV_Item_SetMaxAmount,   ( Response )&Item::SetMaxAmount },
++	   { &EV_Item_SetIconName,    ( Response )&Item::SetIconName },
++      { &EV_Item_SetItemName,    ( Response )&Item::SetItemName },
++	   { &EV_Item_Pickup,			( Response )&Item::Pickup },
++      { &EV_Use,		            ( Response )&Item::TriggerStuff },
++      { &EV_Item_RespawnSound,   ( Response )&Item::RespawnSound },
++      { &EV_Item_DialogNeeded,   ( Response )&Item::DialogNeeded },
+file launcher.cpp ccb708d475b097b101798a645c8f5c0a0e388395811f00a7bf761fdf2689fffb 70b1aab9196a709a1db910d26b29c45f80ef167cd41c8ee7a59b9cb5011f9f23 crlf nl
+@ 138 9 aa4b891bb7c16f13
++      { &EV_Activate,            				   ( Response )&GenericLauncher::LaunchProjectile },
++      { &EV_GenericLauncher_Launch,				   ( Response )&GenericLauncher::Launch },
++      { &EV_GenericLauncher_SetXdir,				( Response )&GenericLauncher::SetXdir },
++      { &EV_GenericLauncher_SetYdir,				( Response )&GenericLauncher::SetYdir },
++      { &EV_GenericLauncher_SetZdir,				( Response )&GenericLauncher::SetZdir },
++      { &EV_GenericLauncher_SetXvar,            ( Response )&GenericLauncher::SetXvar },
++      { &EV_GenericLauncher_SetYvar,            ( Response )&GenericLauncher::SetYvar },
++      { &EV_GenericLauncher_SetZvar,            ( Response )&GenericLauncher::SetZvar },
++      { &EV_GenericLauncher_SetupDir,           ( Response )&GenericLauncher::SetupDir },
+file lensflare.cpp a07c897f7829c36af967878b2ace1832cc6c2c3a7f98d1cdc1d6b012c3710ca5 dbf3e0f93f30827faeccdc019e385a2941c1d38cb42468e93434cb6a6c5446eb crlf nl
+@ 92 4 14da5b20b66768cc
++	   { &EV_LensFlare_Activate,        ( Response )&LensFlare::Activate },
++	   { &EV_LensFlare_Deactivate,      ( Response )&LensFlare::Deactivate },
++	   { &EV_LensFlare_Lightstyle,      ( Response )&LensFlare::Lightstyle },
++	   { &EV_LensFlare_SetLightstyle,   ( Response )&LensFlare::SetLightstyle },
+file light.cpp df24f2edad42b334ebebba1eb7174d2053f7b2987b045ada93baa47f02462476 8cc4c82f2c6876551965787d8870959c697f6ff507332cbfec66eaa388b03e15 crlf nl
+@ 87 3 96a99c4f04fccf62
++	   { &EV_Light_TurnOn,			( Response )&Light::TurnOn },
++	   { &EV_Light_TurnOff,			( Response )&Light::TurnOff },
++	   { &EV_Light_SetLightStyle,	( Response )&Light::EventSetLightStyle },
+@ 171 2 46a718f7219b9156
++		{ &EV_Trigger_Effect,			( Response )&LightRamp::StartRamp },
++		{ &EV_RampLight,					( Response )&LightRamp::RampLight },
+@ 182 1 b419999e97fa3bc3
++	char st[ 3 ];
+@ 307 1 9467049f9965aa3d
++		{ &EV_Trigger_Effect,		( Response )&Light::ToggleLight },
+file listener.cpp af1f053a503c05004f576b0d919638d743a79904275a96eff1b7d2e89314e849 dba38b258a5fab088c32f3880d54aa87d3a7b473eb3dfbf33292ff75edb58d5b crlf nl
+@ 501 1 7c8a14e013e65c9f
++	const Event &ev
+@ 508 1 b5ac4880f590cf0a
++	eventnum = ev.eventnum;
+@ 1241 2 90e537fb4df1b921
++	   { &EV_Remove,				( Response )&Listener::Remove },
++		{ &EV_ScriptRemove,		( Response )&Listener::ScriptRemove },
+@ 1366 1 7c8a14e013e65c9f
++	const Event &ev
+@ 1378 1 b5ac4880f590cf0a
++	eventnum = ev.eventnum;
+@ 1640 1 b5ac4880f590cf0a
++	eventnum = ev.eventnum;
+file listener.h f26dd40593446a79413a8d23e50fb5611ab6d296bb98855368624ae7ba0d2dd5 144f26cf59a696944eae0e9dae0fa2483bfc43ab31f555507404f5ec800a7ba6 crlf nl
+@ 145 0 -
++// Namespace declarations make friend-defined event entry points visible.
++void G_InitEvents(void);
++void G_ClearEventList(void);
++void G_ProcessPendingEvents(void);
++void G_ArchiveEvents(Archiver &arc);
++void G_UnarchiveEvents(Archiver &arc);
++
+@ 195 1 4914a07214b810b9
++								Event( const Event &ev );
+@ 288 1 cf38ca05d3dfc326
++		qboolean						EventPending( const Event &ev );
+@ 290 1 d7d92acea9eb9f7e
++		qboolean						ProcessEvent( const Event &event );
+@ 292 1 f23eba3fcf7acd40
++		void							PostEvent( const Event &event, float time );
+@ 621 1 49d36be4770deb69
++	const Event &event
+@ 633 1 cf8c5b6bc703bf32
++	const Event &event,
+file magnum.cpp 7f7de2589f7bc6557067e1e38f42c066538085e1c43dd1fe88a6121d086f0585 f2b497092271f97c1141e344638f12c769837327145ac0776cb2ed3e8ea86602 crlf nl
+@ 169 1 f3122ac161382ccf
++	   { &EV_Weapon_Shoot, ( Response )&Magnum::Shoot },
+file misc.cpp addeaaca73876173a59528563650f78aefa828597bd5e54f3e35c868a992f654 49c0d42fd3dc7841213b247dbbccb9c32d0a4a279452b7de2dd68566ef7b6814 crlf nl
+@ 637 1 822340da51eb0ece
++      { &EV_Trigger_Effect,				( Response )&Electrocute::KillSight },
+@ 683 1 2951f5df8f6bea00
++      { &EV_Activate,         ( Response )&Spawn::DoSpawn },
+@ 982 2 7940b3ce7e288746
++	   { &EV_Trigger_Effect,				( Response )&BreakawayWall::BreakWall },
++	   { &EV_BreakawayWall_Setup,			( Response )&BreakawayWall::Setup },
+@ 1052 5 d16912fd64ff5686
++		{ &EV_Trigger_Effect,	( Response )&ExplodingWall::Explode },
++		{ &EV_Damage,				( Response )&ExplodingWall::DamageEvent },
++		{ &EV_Touch,				( Response )&ExplodingWall::TouchFunc },
++		{ &EV_ExplodingWall_StopRotating, ( Response )&ExplodingWall::StopRotating },
++		{ &EV_ExplodingWall_OnGround, ( Response )&ExplodingWall::CheckOnGround },
+@ 1468 1 bcc244c5bff308dc
++	   { &EV_Trigger_Effect,	( Response )&Oxygenator::Oxygenate },
+@ 1518 1 a7f6c4ea430ec389
++	   { &EV_Trigger_Effect,	( Response )&Teleporter::Teleport },
+@ 1710 2 00875db84f6fa74c
++	   { &EV_Trigger_Effect,			( Response )&Shatter ::DoShatter },
++	   { &EV_Damage,						( Response )&Shatter ::DamageEvent },
+file mover.cpp f0de050aaa9bbef79dd02db0993dac2741f07a271cab99ca078c72e561e6d62d 06d5ea3491e4b5a59ca9ce49d46aa91efc88499744fd9e8a0ae9b06970445a75 crlf nl
+@ 90 1 1f81563077af0b8a
++	   { &EV_MoveDone, ( Response )&Mover::MoveDone },
+file navigate.cpp b6bd2b1ac3e25464cbd4230cca775fd39d224ed95bda99de08aae5e8dd788a12 a32ebdcebda9d2f86444eeb849baecf176023f61a4548e43634a651d201a23f3 crlf nl
+@ 474 2 a7718d344fa2bc85
++		{ &EV_Path_FindChildren,      ( Response )&PathNode::FindChildren },
++      { &EV_Path_FindEntities,      ( Response )&PathNode::FindEntities },
+@ 1593 8 e8721c9c71ca01a5
++		{ &EV_AI_SavePaths,				( Response )&PathSearch::SavePathsEvent },
++		{ &EV_AI_LoadNodes,				( Response )&PathSearch::LoadNodes },
++		{ &EV_AI_SaveNodes,				( Response )&PathSearch::SaveNodes },
++		{ &EV_AI_ClearNodes,				( Response )&PathSearch::ClearNodes },
++      { &EV_AI_SetNodeFlags,        ( Response )&PathSearch::SetNodeFlagsEvent },
++      { &EV_AI_RecalcPaths,         ( Response )&PathSearch::RecalcPathsEvent },
++      { &EV_AI_CalcPath,            ( Response )&PathSearch::CalcPathEvent },
++      { &EV_AI_DisconnectPath,      ( Response )&PathSearch::DisconnectPathEvent },
+file navigate.h b43f1944cfd29edcb63fefbbf08dc33aafb3d99cfd1a773f7473bd238041c567 ebf1e0a8515ed2821c902b40cee24bffd923338c1290a7afa3f977b3a55cf8cb crlf nl
+@ 220 0 -
++Path *SinNewPath( int n ); // defined in path.cpp; lets GCC compile PathFinder before Path is complete
+@ 635 1 19fd2c3d04bfaf3c
++	p = SinNewPath( n );
+file object.cpp b82ba190491cfb53cb5b04df796de05cf557219b08666c0cce43f9f5e6c71d16 8c9e7fe5a135588dd4c00e37762deaa875dec3ccdef84e80571cf45f1716880c crlf nonl
+@ 182 1 558eaba760a94186
++      { &EV_Killed,					      ( Response )&Object::Killed },
+@ 387 5 e036c4ed24dd62c5
++      { &EV_Touch,					      ( Response )&ThrowObject::Touch },
++      { &EV_ThrowObject_Pickup,	      ( Response )&ThrowObject::Pickup },
++      { &EV_ThrowObject_Throw,	      ( Response )&ThrowObject::Throw },
++      { &EV_ThrowObject_PickupOffset,	( Response )&ThrowObject::PickupOffset },
++      { &EV_ThrowObject_ThrowSound,	   ( Response )&ThrowObject::ThrowSound },
+file path.cpp 855565a985255593736ec232e8760f7db6a691cdfada7c05fea72ae516d37cef 02e7407cde721a86e61b25d3933998b8318545123d9bf80a9dd1eaff2a592072 crlf nl
+@ 542 0 -
++
++Path *SinNewPath( int n )
++	{
++	return new Path( n );
++	}
+file peon.cpp 0f32f6b787ac873cde91713cbacf9f35eb216bd9913a9fc5418cdd1d6cd0aa51 c5f072df9df994a8dd2712b8af222ac8e1d7a9b7e90082f94282933d31ab25b9 crlf nl
+@ 67 1 a876df549f6a1e33
++      { &EV_Touch,                           ( Response )&Goo::GooTouch },
+@ 191 1 1f2e277481c25270
++	   { &EV_Peon_SpawnGoo, ( Response )&Peon::SpawnGoo },
+file player.cpp b31504444d0c14053363cf6e771a3f858693f5e42a4207f7324dae7a7f835eab d67b2c809e0702edf4021cb4a99148af731aef2c2be459c1ccd600d2f5cec719 crlf nl
+@ 133 0 -
++#ifdef _WIN32
+@ 134 0 -
++#endif
+@ 242 5 f3868192532f92f2
++	   { &EV_ClientMove,					( Response )&Player::ClientThink },
++	   { &EV_ClientEndFrame,			( Response )&Player::EndFrame },
++      { &EV_Player_ShowInfo,		   ( Response )&Player::ShowInfo },
++		{ &EV_Vehicle_Enter,				( Response )&Player::EnterVehicle },
++		{ &EV_Vehicle_Exit,				( Response )&Player::ExitVehicle },
+@ 248 1 a64b35965da57fc9
++      { &EV_Player_EndLevel,		   ( Response )&Player::EndLevel },
+@ 250 32 b13a699175f029db
++		{ &EV_Player_AddPathNode,		( Response )&Player::AddPathNode },
++	   { &EV_Player_PrevWeapon,		( Response )&Player::EventPreviousWeapon },
++	   { &EV_Player_NextWeapon,		( Response )&Player::EventNextWeapon },
++      { &EV_Player_PrevItem,	   	( Response )&Player::EventPreviousItem },
++	   { &EV_Player_NextItem,  		( Response )&Player::EventNextItem },
++		{ &EV_Player_UseItem,			( Response )&Player::EventUseItem },
++      { &EV_Player_UseInventoryItem,( Response )&Player::EventUseInventoryItem },
++	   { &EV_Player_GiveCheat,			( Response )&Player::GiveCheat },
++		{ &EV_Player_GiveAllCheat,		( Response )&Player::GiveAllCheat },
++      { &EV_Player_Take,   			( Response )&Player::Take },
++	   { &EV_Player_GodCheat,			( Response )&Player::GodCheat },
++      { &EV_Player_DevGodCheat,		( Response )&Player::GodCheat },
++      { &EV_Player_Spectator,			( Response )&Player::Spectator },
++	   { &EV_Player_NoTargetCheat,	( Response )&Player::NoTargetCheat },
++      { &EV_Player_DevNoTargetCheat,( Response )&Player::NoTargetCheat },
++	   { &EV_Player_NoClipCheat,		( Response )&Player::NoclipCheat },
++      { &EV_Player_DevNoClipCheat,	( Response )&Player::NoclipCheat },
++	   { &EV_Player_GameVersion,		( Response )&Player::GameVersion },
++	   { &EV_Player_Fov,					( Response )&Player::Fov },
++	   { &EV_Player_SaveFov,			( Response )&Player::SaveFov },
++	   { &EV_Player_RestoreFov,		( Response )&Player::RestoreFov },
++		{ &EV_Player_ToggleViewMode,	( Response )&Player::ToggleViewMode },
++      { &EV_Player_ToggleZoomMode,	( Response )&Player::ToggleZoomMode },
++      { &EV_Player_ZoomOut, 	      ( Response )&Player::ZoomOut },
++      { &EV_EnterConsole,           ( Response )&Player::EnterConsole },
++      { &EV_ExitConsole,            ( Response )&Player::ExitConsole },
++      { &EV_KickFromConsole,        ( Response )&Player::KickConsole },
++		{ &EV_Player_Kill,				( Response )&Player::Kill },
++      { &EV_Player_Dead,				( Response )&Player::Dead },
++		{ &EV_Player_SpawnEntity,		( Response )&Player::SpawnEntity },
++      { &EV_Player_SpawnActor,      ( Response )&Player::SpawnActor },
++		{ &EV_Player_Respawn,			( Response )&Player::Respawn },
+@ 283 4 6cd16adf1ce5e17b
++		{ &EV_Pain,							( Response )&Player::Pain },
++		{ &EV_Killed,						( Response )&Player::Killed },
++      { &EV_Gib,                    ( Response )&Player::GibEvent },
++		{ &EV_GotKill,						( Response )&Player::GotKill },
+@ 288 4 7cf3811af3b83f14
++		{ &EV_Player_ReadyToFire,		( Response )&Player::ReadyToFire },
++		{ &EV_Player_WaitingToFire,	( Response )&Player::WaitingToFire },
++		{ &EV_Player_AttackDone,		( Response )&Player::DoneFiring },
++		{ &EV_Player_TestThread,		( Response )&Player::TestThread },
+@ 293 3 2e2c949d30d9dacd
++      { &EV_Player_ClearFloatingInventory,   (Response)&Player::ClearFloatingInventory },
++      { &EV_Player_PowerupTimer,		         ( Response )&Player::SetPowerupTimer },
++      { &EV_Player_UpdatePowerupTimer,		   ( Response )&Player::UpdatePowerupTimer },
+@ 297 7 e077e9d01c2f6a99
++		{ &EV_Player_WhatIs,							( Response )&Player::WhatIs },
++      { &EV_Player_ActorInfo,                ( Response )&Player::ActorInfo },
++		{ &EV_Player_Taunt,							( Response )&Player::Taunt },
++		{ &EV_Player_KillEnt,						( Response )&Player::KillEnt },
++		{ &EV_Player_RemoveEnt,						( Response )&Player::RemoveEnt },
++		{ &EV_Player_KillClass,						( Response )&Player::KillClass },
++		{ &EV_Player_RemoveClass,					( Response )&Player::RemoveClass },
+@ 305 4 7f255d52b4006f15
++		{ &EV_Player_DrawOverlay,					( Response )&Player::DrawOverlay },
++		{ &EV_Player_HideOverlay,					( Response )&Player::HideOverlay },
++		{ &EV_Player_DrawStats,					   ( Response )&Player::DrawStats },
++		{ &EV_Player_HideStats,					   ( Response )&Player::HideStats },
+@ 310 5 81218940d821ceaf
++      { &EV_Player_SetFlashColor,    		   ( Response )&Player::SetFlashColor },
++      { &EV_Player_ClearFlashColor,    		( Response )&Player::ClearFlashColor },
++      { &EV_Player_Mutate,    		         ( Response )&Player::Mutate },
++      { &EV_Player_Human,               		( Response )&Player::Human },
++      { &EV_Player_Skin,               		( Response )&Player::SetSkin },
+@ 316 8 a70bb9ffbeab59ac
++		{ &EV_Player_CTF_JoinTeamHardcorps,		( Response )&Player::CTF_JoinTeamHardcorps },
++		{ &EV_Player_CTF_JoinTeamSintek,			( Response )&Player::CTF_JoinTeamSintek },
++		{ &EV_Player_CTF_Team,						( Response )&Player::CTF_Team },
++      { &EV_Player_CTF_UpdateHookBeam,       ( Response )&Player::CTF_UpdateHookBeam },
++		{ &EV_Player_CTF_DropTech,			      ( Response )&Player::CTF_DropTech },
++		{ &EV_Player_CTF_SoundEvent,		      ( Response )&Player::CTF_SoundEvent },
++      { &EV_Player_DropWeaponEvent,	         ( Response )&Player::DropWeaponEvent },
++      { &EV_Player_DropFlag,	               ( Response )&Player::CTF_DropFlag },
+@ 7159 0 -
++
+file powerups.cpp 7ed5cb373ecc24fa53cb2e9de51ce17284d6b160c1812938636039f758a07e27 1b4fe8e959269e6b2abd6c39fcddec7ddb1904b79eb07bc691672897b2a4a983 crlf nl
+@ 117 1 cbd829eca7646f90
++      { &EV_Adrenaline_Powerdown, 		( Response )&Adrenaline::Powerdown },
+@ 210 1 2bb487172ef2a9cf
++      { &EV_Cloak_Powerdown, 		( Response )&Cloak::Powerdown },
+@ 311 1 7e0a5ae5c8725324
++      { &EV_Mutagen_Powerdown, 		( Response )&Mutagen::Powerdown },
+@ 462 1 17dfddc745818963
++      { &EV_Use, 		         ( Response )&Medkit::Use },
+@ 502 2 f7f6301644f632d5
++      { &EV_Oxygen_Powerdown, 		( Response )&Oxygen::Powerdown },
++      { &EV_Item_Pickup,      		( Response )&Oxygen::Pickup },
+file pulserifle.cpp 567d152f64d99bcac9339dc79c3a57cb17842fb4e869f063c83d6275ef8a89cf e37c554f5fb067dbecd471e0159f78958a963121cfeeefb7cd7a13e87d815809 crlf nl
+@ 246 1 3c8d393620fc5d14
++      { &EV_Touch,                           ( Response )&Pulse::Explode },
+@ 406 1 7ae6340b46a975f8
++	   { &EV_Weapon_Shoot,              ( Response )&PulseRifle::Shoot },
+file q_shared.c e3ed530bcfe61b93734eaa8ef413e9309206126b4c968e0daafb22dd0aecd0ca 8605669fcdfa30524df5d9bcb22173f57f3cc4f258257810329d2b0979ef73ae crlf nl
+@ 303 0 -
++	if (out == in1 || out == in2)
++	{
++		float temporary[3][3];
++		R_ConcatRotations(in1, in2, temporary);
++		memcpy(out, temporary, sizeof(temporary));
++		return;
++	}
+file quantumd.cpp 4f9e1ddbea05d2a8c298e1bd1a3973f880b5359b7554432b4e930130543585b7 c428a849373722794cb287e9f4d3e5f1857e6cc3b7554e6417b0dd902dbb0ae3 crlf nl
+@ 258 1 44fad3b51d244585
++      { &EV_Touch,              ( Response )&IonBurst::Explode },
+@ 369 2 ad53abc834098a0e
++      { &EV_Touch,              ( Response )&Ion::Explode },
++      { &EV_Ion_Seek,           ( Response )&Ion::Seek },
+@ 645 5 26ebcc87050a85b6
++      { &EV_Weapon_Shoot,                 ( Response )&QuantumDestabilizer::Shoot },
++      { &EV_Quantum_EatAmmo,              ( Response )&QuantumDestabilizer::EatAmmo },
++      { &EV_Quantum_Destruct,             ( Response )&QuantumDestabilizer::Destruct },
++      { &EV_Quantum_StartSelfDestruct,    ( Response )&QuantumDestabilizer::StartSelfDestruct },
++      { &EV_Quantum_SentientOverload,     ( Response )&QuantumDestabilizer::SentientOverload },
+file reactiveshields.cpp 232937c4ba9614ed1ca3d7a87268f3c9bd46b2f3abdb27e5bbe652c431cc251f f5aece2f73df4dbcaaa08940749b2dfe4ff49b57b4296dbfa51889df93a5cfb3 crlf nl
+@ 71 2 fdd7a97eef4a9aa9
++      { &EV_InventoryItem_Use,				( Response )&ReactiveShields::Use },
++      { &EV_Item_ReactiveShields_PowerDown,( Response )&ReactiveShields::PowerDown },
+file rocket_turret.cpp 7a9898bada314f9f5b40c361cd2c4e94e1c0af000a53529c8d2a297c6f4a1c00 5d5949742e6e619e5efa57ab8537cca1bdb233149d7dc8a3a80c7f6c2b5fc898 crlf nonl
+@ 69 2 c8fa443ec8fb5735
++      { &EV_RocketTurret_Rate,         ( Response )&RocketTurret::SetRate },
++      { &EV_RocketTurret_Speed,        ( Response )&RocketTurret::SetSpeed },
+file rocketlauncher.cpp 137cdfd641d5f7e88561cff26d3865b7a4db819318c674061f579d1ec3cc2573 5e67b5ab0b09fd234c6303ab140b2c21180a1cc7f35d70d1147b39e874534359 crlf nl
+@ 299 2 84fe15c72699d89d
++	   { &EV_Touch,				( Response )&Rocket::Explode },
++	   { &EV_Rocket_Explode,	( Response )&Rocket::Explode },
+@ 422 1 ad89aae456148d50
++	   { &EV_Weapon_Shoot,	( Response )&RocketLauncher::Shoot },
+file scriptmaster.cpp a176c2bc9c16eb572a704268271598ac49301bc7bc500713a2231306f8d8777a ef9c4fc71b363b399679bc8490180a4008e1b14914578a227ae43054a3485c7a crlf nl
+@ 1274 88 bace6d4800b42b27
++	   { &EV_ScriptThread_Execute,			( Response )&ScriptThread::Execute },
++	   { &EV_MoveDone,							( Response )&ScriptThread::ObjectMoveDone },
++	   { &EV_ScriptThread_Callback,			( Response )&ScriptThread::ScriptCallback },
++		{ &EV_ScriptThread_ThreadCallback,  ( Response )&ScriptThread::ThreadCallback },
++      { &EV_ScriptThread_ConsoleCallback, ( Response )&ScriptThread::ConsoleCallback },
++      { &EV_ScriptThread_VariableCallback,( Response )&ScriptThread::VariableCallback },
++      { &EV_ScriptThread_DeathCallback,   ( Response )&ScriptThread::DeathCallback },
++	   { &EV_ScriptThread_CreateThread,		( Response )&ScriptThread::CreateThread },
++		{ &EV_ScriptThread_TerminateThread,	( Response )&ScriptThread::TerminateThread },
++	   { &EV_ScriptThread_ControlObject,	( Response )&ScriptThread::ControlObject },
++	   { &EV_ScriptThread_Goto,				( Response )&ScriptThread::EventGoto },
++	   { &EV_ScriptThread_Pause,				( Response )&ScriptThread::EventPause },
++	   { &EV_ScriptThread_Wait,				( Response )&ScriptThread::EventWait },
++	   { &EV_ScriptThread_WaitFor,			( Response )&ScriptThread::EventWaitFor },
++	   { &EV_ScriptThread_WaitForThread,	( Response )&ScriptThread::EventWaitForThread },
++      { &EV_ScriptThread_WaitForConsole,	( Response )&ScriptThread::EventWaitForConsole },
++      { &EV_ScriptThread_WaitForVariable,	( Response )&ScriptThread::EventWaitForVariable },
++      { &EV_ScriptThread_WaitForDeath, 	( Response )&ScriptThread::EventWaitForDeath },
++      { &EV_ScriptThread_WaitForSound, 	( Response )&ScriptThread::EventWaitForSound },
++      { &EV_ScriptThread_WaitForPlayer, 	( Response )&ScriptThread::EventWaitForPlayer },
++	   { &EV_ScriptThread_End,					( Response )&ScriptThread::EventEnd },
++	   { &EV_ScriptThread_Print,				( Response )&ScriptThread::Print },
++	   { &EV_ScriptThread_PrintInt,			( Response )&ScriptThread::PrintInt },
++	   { &EV_ScriptThread_PrintFloat,		( Response )&ScriptThread::PrintFloat },
++	   { &EV_ScriptThread_PrintVector,		( Response )&ScriptThread::PrintVector },
++	   { &EV_ScriptThread_NewLine,			( Response )&ScriptThread::NewLine },
++	   { &EV_ScriptThread_UserPrint,			( Response )&ScriptThread::UserPrint },
++	   { &EV_ScriptThread_UserPrintInt,		( Response )&ScriptThread::UserPrintInt },
++	   { &EV_ScriptThread_UserPrintFloat,	( Response )&ScriptThread::UserPrintFloat },
++	   { &EV_ScriptThread_UserPrintVector,	( Response )&ScriptThread::UserPrintVector },
++	   { &EV_ScriptThread_UserNewLine,		( Response )&ScriptThread::UserNewLine },
++		{ &EV_ScriptThread_Assert,				( Response )&ScriptThread::Assert },
++		{ &EV_ScriptThread_Break,				( Response )&ScriptThread::Break },
++	   { &EV_ScriptThread_Clear,				( Response )&ScriptThread::Clear },
++		{ &EV_ScriptThread_Trigger,			( Response )&ScriptThread::TriggerEvent },
++		{ &EV_ScriptThread_ServerOnly,		( Response )&ScriptThread::ServerEvent },
++		{ &EV_ScriptThread_ClientOnly,		( Response )&ScriptThread::ClientEvent },
++		{ &EV_ScriptThread_StuffCommand,		( Response )&ScriptThread::StuffCommand },
++		{ &EV_ScriptThread_Training,		   ( Response )&ScriptThread::Training },
++      { &EV_ScriptThread_ClearSaveGames,  ( Response )&ScriptThread::ClearSaveGames },
++      { &EV_ScriptThread_Spawn,  			( Response )&ScriptThread::Spawn },
++	   { &EV_ScriptThread_SetLightStyle,	( Response )&ScriptThread::EventSetLightStyle },
++	   { &EV_ScriptThread_Precache_Model,	( Response )&ScriptThread::CacheModel },
++      { &EV_ScriptThread_Precache_PlayerModel,	( Response )&ScriptThread::CachePlayerModel },
++	   { &EV_ScriptThread_Precache_Sound,	( Response )&ScriptThread::CacheSound },
++	   { &EV_ScriptThread_RegisterAlias,	( Response )&ScriptThread::RegisterAlias },
++	   { &EV_ScriptThread_RegisterAliasAndCache,	( Response )&ScriptThread::RegisterAliasAndCache },
++		{ &EV_ScriptThread_Map,					( Response )&ScriptThread::MapEvent },
++		{ &EV_ScriptThread_SetCvar,			( Response )&ScriptThread::SetCvarEvent },
++		{ &EV_ScriptThread_CueCamera,			( Response )&ScriptThread::CueCamera },
++		{ &EV_ScriptThread_CuePlayer,			( Response )&ScriptThread::CuePlayer },
++		{ &EV_ScriptThread_FreezePlayer,		( Response )&ScriptThread::FreezePlayer },
++		{ &EV_ScriptThread_ReleasePlayer,	( Response )&ScriptThread::ReleasePlayer },
++		{ &EV_DialogEvent,	               ( Response )&ScriptThread::DialogEvent },
++		{ &EV_ScriptThread_SetDialogScript,	( Response )&ScriptThread::SetDialogScript },
++      { &EV_ScriptThread_FadeIn,       	( Response )&ScriptThread::FadeIn },
++      { &EV_ScriptThread_FadeOut,       	( Response )&ScriptThread::FadeOut },
++      { &EV_ScriptThread_Hud,          	( Response )&ScriptThread::Hud },
++      { &EV_ScriptThread_Menu,          	( Response )&ScriptThread::MenuEvent },
++      { &EV_ScriptThread_MusicEvent,     	( Response )&ScriptThread::MusicEvent },
++      { &EV_ScriptThread_ForceMusicEvent, ( Response )&ScriptThread::ForceMusicEvent },
++      { &EV_ScriptThread_SoundtrackEvent, ( Response )&ScriptThread::SoundtrackEvent },
++      { &EV_ScriptThread_LoadOverlay,     ( Response )&ScriptThread::LoadOverlay },
++      { &EV_ScriptThread_LoadIntermission,( Response )&ScriptThread::LoadIntermission },
++      { &EV_ScriptThread_IntermissionLayout, ( Response )&ScriptThread::IntermissionLayout },
++      { &EV_ScriptThread_Overlay,         ( Response )&ScriptThread::Overlay },
++      { &EV_ScriptThread_ScreenPrint,     ( Response )&ScriptThread::ScreenPrint },
++      { &EV_ScriptThread_ScreenPrintFile, ( Response )&ScriptThread::ScreenPrintFile },
++      { &EV_ScriptThread_MapName,         ( Response )&ScriptThread::MapName },
++      { &EV_ScriptThread_EndGame,         ( Response )&ScriptThread::EndGame },
++      { &EV_ScriptThread_ClearScreenPrintFile, ( Response )&ScriptThread::ClearScreenPrintFile },
++      { &EV_ScriptThread_SetCinematic,    ( Response )&ScriptThread::SetCinematic },
++      { &EV_ScriptThread_SetNonCinematic, ( Response )&ScriptThread::SetNonCinematic },
++      { &EV_ScriptThread_SetSkipThread,   ( Response )&ScriptThread::SetSkipThread },
++      { &EV_ScriptThread_AirClamp,        ( Response )&ScriptThread::AirClamp },
++      { &EV_ScriptThread_JC_Hearable,     ( Response )&ScriptThread::JC_Hearable },
++      { &EV_ScriptThread_JC_Not_Hearable, ( Response )&ScriptThread::JC_Not_Hearable },
++      { &EV_ScriptThread_MissionFailed,   ( Response )&ScriptThread::MissionFailed },
++		{ &EV_ScriptThread_KillEnt,			( Response )&ScriptThread::KillEnt },
++		{ &EV_ScriptThread_RemoveEnt,			( Response )&ScriptThread::RemoveEnt },
++		{ &EV_ScriptThread_KillClass,			( Response )&ScriptThread::KillClass },
++		{ &EV_ScriptThread_RemoveClass,		( Response )&ScriptThread::RemoveClass },
++		{ &EV_ScriptThread_CrucialDialog,   ( Response )&ScriptThread::CrucialDialogEvent },
++		{ &EV_ScriptThread_DialogSound,     ( Response )&ScriptThread::DialogSoundEvent },
++      { &EV_AI_RecalcPaths,               ( Response )&ScriptThread::PassToPathmanager },
++      { &EV_AI_CalcPath,                  ( Response )&ScriptThread::PassToPathmanager },
++      { &EV_AI_DisconnectPath,            ( Response )&ScriptThread::PassToPathmanager },
++      { &EV_ScriptThread_CameraCommand,   ( Response )&ScriptThread::CameraCommand },
+@ 1646 1 8562ce5566a5f47a
++   const str &targetname
+file scriptmaster.h ed79b4c8aa902625413fafd36125bce4fef082583633bb166398fef0ad97ca79 e40a8ebf13d886c10fdcbbef91df2d452fef553aa8cc5bf5935d657948902c50 crlf nl
+@ 436 1 f62b6c2cdb1da0fc
++      TargetList           *GetTargetList( const str &targetname );
+file scriptslave.cpp 33a7dc860fc932f447152ae2c7b6747b4d1c5da4876bddcadf3d81dcb3306f26 2e2fc970873e8554a54ac19d4d3506d3a5c35354d003578dafc78d7574ec0977 crlf nl
+@ 360 66 ad04df1cb87fbd17
++	   { &EV_Bind,					            ( Response )&ScriptSlave::BindEvent },
++	   { &EV_Unbind,				            ( Response )&ScriptSlave::EventUnbind },
++		{ &EV_ScriptSlave_DoMove,				( Response )&ScriptSlave::DoMove },
++		{ &EV_ScriptSlave_NewOrders,			( Response )&ScriptSlave::NewOrders },
++		{ &EV_ScriptSlave_Angles,				( Response )&ScriptSlave::SetAnglesEvent },
++      { &EV_ScriptSlave_Trigger,				( Response )&ScriptSlave::TriggerEvent },
++	   { &EV_ScriptSlave_Next,					( Response )&ScriptSlave::GotoNextWaypoint },
++	   { &EV_ScriptSlave_JumpTo,				( Response )&ScriptSlave::JumpTo },
++	   { &EV_ScriptSlave_MoveTo,				( Response )&ScriptSlave::MoveToEvent },
++	   { &EV_ScriptSlave_Speed,				( Response )&ScriptSlave::SetSpeed },
++	   { &EV_ScriptSlave_Time,					( Response )&ScriptSlave::SetTime },
++	   { &EV_ScriptSlave_MoveUp,				( Response )&ScriptSlave::MoveUp },
++	   { &EV_ScriptSlave_MoveDown,			( Response )&ScriptSlave::MoveDown },
++	   { &EV_ScriptSlave_MoveNorth,			( Response )&ScriptSlave::MoveNorth },
++	   { &EV_ScriptSlave_MoveSouth,			( Response )&ScriptSlave::MoveSouth },
++	   { &EV_ScriptSlave_MoveEast,			( Response )&ScriptSlave::MoveEast },
++	   { &EV_ScriptSlave_MoveWest,			( Response )&ScriptSlave::MoveWest },
++	   { &EV_ScriptSlave_MoveForward,		( Response )&ScriptSlave::MoveForward },
++	   { &EV_ScriptSlave_MoveBackward,		( Response )&ScriptSlave::MoveBackward },
++	   { &EV_ScriptSlave_MoveLeft,			( Response )&ScriptSlave::MoveLeft },
++	   { &EV_ScriptSlave_MoveRight,			( Response )&ScriptSlave::MoveRight },
++		{ &EV_ScriptSlave_RotateXDownTo,		( Response )&ScriptSlave::RotateXdownto },
++	   { &EV_ScriptSlave_RotateYDownTo,		( Response )&ScriptSlave::RotateYdownto },
++	   { &EV_ScriptSlave_RotateZDownTo,		( Response )&ScriptSlave::RotateZdownto },
++	   { &EV_ScriptSlave_RotateXUpTo,		( Response )&ScriptSlave::RotateXupto },
++	   { &EV_ScriptSlave_RotateYUpTo,		( Response )&ScriptSlave::RotateYupto },
++	   { &EV_ScriptSlave_RotateZUpTo,		( Response )&ScriptSlave::RotateZupto },
++	   { &EV_ScriptSlave_RotateXDown,		( Response )&ScriptSlave::RotateXdown },
++	   { &EV_ScriptSlave_RotateYDown,		( Response )&ScriptSlave::RotateYdown },
++	   { &EV_ScriptSlave_RotateZDown,		( Response )&ScriptSlave::RotateZdown },
++	   { &EV_ScriptSlave_RotateXUp,			( Response )&ScriptSlave::RotateXup },
++	   { &EV_ScriptSlave_RotateYUp,			( Response )&ScriptSlave::RotateYup },
++	   { &EV_ScriptSlave_RotateZUp,			( Response )&ScriptSlave::RotateZup },
++	   { &EV_ScriptSlave_RotateX,				( Response )&ScriptSlave::RotateX },
++	   { &EV_ScriptSlave_RotateY,				( Response )&ScriptSlave::RotateY },
++	   { &EV_ScriptSlave_RotateZ,				( Response )&ScriptSlave::RotateZ },
++	   { &EV_ScriptSlave_RotateAxisDownTo,	( Response )&ScriptSlave::RotateAxisdownto },
++	   { &EV_ScriptSlave_RotateAxisUpTo,	( Response )&ScriptSlave::RotateAxisupto },
++	   { &EV_ScriptSlave_RotateAxisDown,	( Response )&ScriptSlave::RotateAxisdown },
++	   { &EV_ScriptSlave_RotateAxisUp,		( Response )&ScriptSlave::RotateAxisup },
++	   { &EV_ScriptSlave_RotateAxis,			( Response )&ScriptSlave::RotateZ },
++		{ &EV_ScriptSlave_OnTouch,				( Response )&ScriptSlave::OnTouch },
++	   { &EV_ScriptSlave_NoTouch,				( Response )&ScriptSlave::NoTouch },
++	   { &EV_ScriptSlave_OnUse,				( Response )&ScriptSlave::OnUse },
++	   { &EV_ScriptSlave_NoUse,				( Response )&ScriptSlave::NoUse },
++	   { &EV_ScriptSlave_OnBlock,				( Response )&ScriptSlave::OnBlock },
++	   { &EV_ScriptSlave_NoBlock,				( Response )&ScriptSlave::NoBlock },
++	   { &EV_ScriptSlave_OnTrigger,			( Response )&ScriptSlave::OnTrigger },
++	   { &EV_ScriptSlave_NoTrigger,			( Response )&ScriptSlave::NoTrigger },
++	   { &EV_ScriptSlave_OnDamage,			( Response )&ScriptSlave::OnDamage },
++	   { &EV_ScriptSlave_NoDamage,			( Response )&ScriptSlave::NoDamage },
++	   { &EV_ScriptSlave_SetDamage,			( Response )&ScriptSlave::SetDamage },
++	   { &EV_ScriptSlave_FollowPath,			( Response )&ScriptSlave::FollowPath },
++	   { &EV_ScriptSlave_EndPath,			   ( Response )&ScriptSlave::EndPath },
++	   { &EV_ScriptSlave_FollowingPath,		( Response )&ScriptSlave::FollowingPath },
++	   { &EV_Touch,								( Response )&ScriptSlave::TouchFunc },
++	   { &EV_Blocked,								( Response )&ScriptSlave::BlockFunc },
++	   { &EV_Activate,							( Response )&ScriptSlave::TriggerFunc },
++	   { &EV_Use,									( Response )&ScriptSlave::UseFunc },
++	   { &EV_ScriptSlave_MoveDone,			( Response )&ScriptSlave::MoveEnd },
++		{ &EV_Damage,								( Response )&ScriptSlave::DamageFunc },
++	   { &EV_ScriptSlave_RotateDownTo,		( Response )&ScriptSlave::Rotatedownto },
++	   { &EV_ScriptSlave_RotateUpTo,		   ( Response )&ScriptSlave::Rotateupto },
++	   { &EV_ScriptSlave_RotateTo,		   ( Response )&ScriptSlave::Rotateto },
++	   { &EV_ScriptSlave_Explode,		      ( Response )&ScriptSlave::Explode },
++		{ &EV_ScriptSlave_NotShootable,		( Response )&ScriptSlave::NotShootable },
+@ 1829 1 a696bc387358711b
++	   { &EV_Gib,				( Response )&ScriptModel::GibEvent },
+file scriptvariable.cpp 4854a69b28a6eb1ad83ce1b63b18e818db57f49c2fdcc763ae9495710684b69e b9c32a0537a7c0de9335ac036e1aec32f6b25649df11ecdcc27cd2bfc3e41c37 crlf nl
+@ 180 44 de4d0a673514c3d9
++	   { &EV_Var_Append,					( Response )&ScriptVariable::Var_Append },
++	   { &EV_Var_AppendInt,				( Response )&ScriptVariable::Var_AppendInt },
++	   { &EV_Var_AppendFloat,			( Response )&ScriptVariable::Var_AppendFloat },
++	   { &EV_Var_String,					( Response )&ScriptVariable::Var_String },
++      { &EV_Var_ConInput,           ( Response )&ScriptVariable::Var_ConInput },
++      { &EV_Var_RandomFloat,        ( Response )&ScriptVariable::Var_RandomFloat },
++      { &EV_Var_RandomInteger,      ( Response )&ScriptVariable::Var_RandomInteger },
++	   { &EV_Var_Equals,					( Response )&ScriptVariable::Var_Equals },
++	   { &EV_Var_PlusEquals,			( Response )&ScriptVariable::Var_PlusEquals },
++	   { &EV_Var_MinusEquals,			( Response )&ScriptVariable::Var_MinusEquals },
++	   { &EV_Var_TimesEquals,			( Response )&ScriptVariable::Var_TimesEquals },
++	   { &EV_Var_DivideEquals,			( Response )&ScriptVariable::Var_DivideEquals },
++      { &EV_Var_Div,	         		( Response )&ScriptVariable::Var_Div },
++      { &EV_Var_Mod,	         		( Response )&ScriptVariable::Var_Mod },
++	   { &EV_Var_IfEqual,				( Response )&ScriptVariable::Var_IfEqual },
++	   { &EV_Var_IfNotEqual,			( Response )&ScriptVariable::Var_IfNotEqual },
++	   { &EV_Var_IfGreater,				( Response )&ScriptVariable::Var_IfGreater },
++	   { &EV_Var_IfGreaterEqual,		( Response )&ScriptVariable::Var_IfGreaterEqual },
++	   { &EV_Var_IfLess,					( Response )&ScriptVariable::Var_IfLess },
++	   { &EV_Var_IfLessEqual,			( Response )&ScriptVariable::Var_IfLessEqual },
++	   { &EV_Var_IfStrEqual,			( Response )&ScriptVariable::Var_IfStrEqual },
++	   { &EV_Var_IfStrNotEqual,		( Response )&ScriptVariable::Var_IfStrNotEqual },
++		{ &EV_Var_IfThreadActive,		( Response )&ScriptVariable::Var_IfThreadActive },
++		{ &EV_Var_IfThreadNotActive,	( Response )&ScriptVariable::Var_IfThreadNotActive },
++		{ &EV_Var_GetCvar,				( Response )&ScriptVariable::Var_GetCvar },
++		{ &EV_Var_Vector,				   ( Response )&ScriptVariable::Var_Vector },
++		{ &EV_Var_VectorAdd,				( Response )&ScriptVariable::Var_Vector_Add },
++		{ &EV_Var_VectorSubtract,		( Response )&ScriptVariable::Var_Vector_Subtract },
++		{ &EV_Var_VectorScale,			( Response )&ScriptVariable::Var_Vector_Scale },
++		{ &EV_Var_VectorNormalize,		( Response )&ScriptVariable::Var_Vector_Normalize },
++		{ &EV_Var_VectorGetX,			( Response )&ScriptVariable::Var_Vector_GetX },
++		{ &EV_Var_VectorGetY,			( Response )&ScriptVariable::Var_Vector_GetY },
++		{ &EV_Var_VectorGetZ,			( Response )&ScriptVariable::Var_Vector_GetZ },
++		{ &EV_Var_VectorSetX,			( Response )&ScriptVariable::Var_Vector_SetX },
++		{ &EV_Var_VectorSetY,			( Response )&ScriptVariable::Var_Vector_SetY },
++		{ &EV_Var_VectorSetZ,			( Response )&ScriptVariable::Var_Vector_SetZ },
++		{ &EV_Var_VectorIfEqual,		( Response )&ScriptVariable::Var_Vector_IfEqual },
++		{ &EV_Var_VectorIfNotEqual,	( Response )&ScriptVariable::Var_Vector_IfNotEqual },
++		{ &EV_Var_VectorDotProduct,	( Response )&ScriptVariable::Var_Vector_DotProduct },
++		{ &EV_Var_VectorCrossProduct,	( Response )&ScriptVariable::Var_Vector_CrossProduct },
++		{ &EV_Var_VectorLength,	      ( Response )&ScriptVariable::Var_Vector_Length },
++		{ &EV_Var_AnglesToForward,	   ( Response )&ScriptVariable::Var_Angles_ToForward },
++		{ &EV_Var_AnglesToRight,	   ( Response )&ScriptVariable::Var_Angles_ToRight },
++		{ &EV_Var_AnglesToUp,	      ( Response )&ScriptVariable::Var_Angles_ToUp },
+@ 527 1 650121f3dfc7a94b
++	const Vector &vec
+@ 743 1 650121f3dfc7a94b
++	const Vector &vec
+file scriptvariable.h 09681cdc0afb05355d0b92b4741e93d5b56d2a03c8d4897761c93fc4de55e61c 610c49a934e8d7d0ea8fb3df1c60c3b8bab9ce00f8760717c499ee94f220a272 crlf nl
+@ 270 1 e8719e18a72781d1
++		ScriptVariable *CreateVariable( const char *name, const Vector &vec );
+@ 281 1 ce02d4740759d8be
++		ScriptVariable *SetVariable( const char *name, const Vector &vec );
+file secgun.cpp ba4e3c2b1f22033f18dc86c664784492791db49478dac9065630cb1c28e09846 5d2f00360bcca9afc7fa3fcf9134f21608af8febb5e9b46a74106c224bbe6fa0 crlf nl
+@ 36 1 b175ad86cea5b038
++	   { &EV_Weapon_Shoot,           ( Response )&Secgun::Shoot },
+file securityturret.cpp 36ff3e4a63df5a675f6e46f2de71ee6b5aa2553460687a7d9c71821022df57c4 88c138c92b55bce4345e3dc70f7098938ba2ac08ff5eabd3f21acd5fad5edb2d crlf nl
+@ 144 2 990c4e2cd3885b82
++	   { &EV_Turret_GoUp,	( Response )&TurretBase::GoUp },
++	   { &EV_Turret_GoDown,	( Response )&TurretBase::GoDown },
+file sentient.cpp e8a9c05df5c0e3026990d3cd7a0b9f63f13a7bd6a1b5a12e9139ca3c7f407058 d6bf47bb1693bad3630dbda89e522ea1c12c906c2bf37099e86b34d926f7a094 crlf nl
+@ 685 27 f4a1b5771d5baaa0
++	   { &EV_Sentient_Attack,				( Response )&Sentient::FireWeapon },
++      { &EV_Sentient_ReleaseAttack,		( Response )&Sentient::ReleaseFireWeapon },
++	   { &EV_Sentient_GiveWeapon,			( Response )&Sentient::EventGiveWeapon },
++      { &EV_Sentient_TakeWeapon,			( Response )&Sentient::EventTakeWeapon },
++	   { &EV_Sentient_GiveAmmo,			( Response )&Sentient::EventGiveAmmo },
++      { &EV_Sentient_TakeAmmo,			( Response )&Sentient::EventTakeAmmo },
++      { &EV_Sentient_GiveArmor,			( Response )&Sentient::EventGiveArmor },
++      { &EV_Sentient_TakeArmor,			( Response )&Sentient::EventTakeArmor },
++      { &EV_Sentient_GiveItem,         ( Response )&Sentient::EventGiveItem },
++      { &EV_Sentient_GiveInventoryItem,( Response )&Sentient::EventGiveInventoryItem },
++      { &EV_Sentient_GiveHealth,       ( Response )&Sentient::EventGiveHealth },
++      { &EV_Sentient_GiveTargetname,   ( Response )&Sentient::EventGiveTargetname },
++      { &EV_Sentient_WeaponPutAway,		( Response )&Sentient::WeaponPutAway },
++	   { &EV_Sentient_WeaponReady,		( Response )&Sentient::WeaponReady },
++		{ &EV_Sentient_WeaponDoneFiring,	( Response )&Sentient::WeaponDoneFiring },
++		{ &EV_Sentient_AnimLoop,			( Response )&Sentient::AnimLoop },
++      { &EV_Damage,                    ( Response )&Sentient::ArmorDamage },
++      { &EV_Touch,                     ( Response )&Sentient::SearchBody },
++  		{ &EV_Sentient_UselessCheck,		( Response )&Sentient::UselessCheck },
++  		{ &EV_Sentient_TurnOffShadow,		( Response )&Sentient::TurnOffShadow },
++      { &EV_Sentient_Freeze,		      ( Response )&Sentient::Freeze },
++      { &EV_Sentient_UnFreeze,	      ( Response )&Sentient::UnFreeze },
++      { &EV_Sentient_ImpactDamage,     ( Response )&Sentient::ImpactDamage },
++      { &EV_Sentient_WeaponUse,		   ( Response )&Sentient::WeaponUse },
++      { &EV_Sentient_SetDropWeapon,	   ( Response )&Sentient::SetDropWeapon },
++      { &EV_Sentient_DropWeaponNow,	   ( Response )&Sentient::DropWeaponNowEvent },
++      { &EV_Sentient_TakeItem,	      ( Response )&Sentient::EventTakeItem },
+@ 1597 1 55df1e978ae1ce8d
++      ev->Error( "Could not give item %s to %s.\n", name.c_str(), targetname.c_str() );
+@ 1637 0 -
++
+file shield.cpp 4d189367a18405f45bb7645c5080e1276e7f8b89104dc8f83e013fa07b6f627e c8dc6c2e512f85a9363dfe6d4ecd073f3f020d7fc28c70ac3483e66f6f37b1a2 crlf nonl
+@ 86 4 8ffca47b28623a3c
++      { &EV_Damage,        ( Response )&Shield::ShieldDamage },
++      { &EV_Touch,         ( Response )&Shield::ShieldTouch },
++      { &EV_Killed,        ( Response )&Shield::ShieldKilled },
++      { &EV_ShieldFade,    ( Response )&Shield::ShieldFade },
+file shotgun.cpp 909b46c26920cb267faa3335397ad83a5d5e7b5a63c4820477ff8f0d30e4900d 931320a7531f29585c7aa5bf4cec6fb50c9ef95710b3e891400a751a04125f9b crlf nl
+@ 97 1 6b6b179c7621acb4
++	   { &EV_Weapon_Shoot, ( Response )&Shotgun::Shoot },
+file shotrocketlauncher.cpp 0273e5420cf1a90529c1932762845beecf30d82ffd0f34b56cf1cceeef92f86d 4ce45ab7d77ed479e3cb633b0a96bc108e92b76ef830f617f8df180f299758d5 crlf nl
+@ 124 4 f038cd849c58347e
++	   { &EV_Touch,				      ( Response )&ShotRocket::Explode },
++      { &EV_Damage,                 ( Response )&ShotRocket::DamageEvent },
++	   { &EV_ShotRocket_Explode,	   ( Response )&ShotRocket::Explode },
++  	   { &EV_ShotRocket_HeatSeek,	   ( Response )&ShotRocket::HeatSeek },
+@ 379 1 ca223abebce0bac7
++	   { &EV_Weapon_Shoot,	( Response )&ShotRocketLauncher::Shoot },
+file silencer.cpp a50e1fa902f728d3841aca4f3743208bfe8b83545097d8a4222ac407895391c0 37ba6bcc50a2f58dd059013fe9a9931a89faacf200f80f8db36f813ea3dab8af crlf nonl
+@ 56 1 465611503a3a0739
++	   { &EV_Trigger_Effect,					( Response )&Silencer::PickupSilencer },
+file skeet.cpp f27dded664aad87ba8a91148d7a69dc7cda47d5f8b1485b0eee88d4315662a64 c60e5d73916f4da6794a8642bb8ee7b80ca4b398e6245e67a94c130ec6b903de crlf nl
+@ 102 2 8bb8d12f31b8e817
++      { &EV_Touch,	         			( Response )&Pigeon::RemovePigeon },
++      { &EV_Killed,					      ( Response )&Pigeon::Killed },
+@ 200 11 bf549d3b644bf805
++      { &EV_SkeetLauncher_Launch,				( Response )&SkeetLauncher::Launch },
++      { &EV_SkeetLauncher_SetXdir,				( Response )&SkeetLauncher::SetXdir },
++      { &EV_SkeetLauncher_SetYdir,				( Response )&SkeetLauncher::SetYdir },
++      { &EV_SkeetLauncher_SetZdir,				( Response )&SkeetLauncher::SetZdir },
++      { &EV_SkeetLauncher_SetSpeed,				( Response )&SkeetLauncher::SetSpeed },
++      { &EV_SkeetLauncher_SetGravity,	   	( Response )&SkeetLauncher::SetGravity },
++      { &EV_SkeetLauncher_SetDuration,			( Response )&SkeetLauncher::SetDuration },
++      { &EV_SkeetLauncher_SetSpeedVar,       ( Response )&SkeetLauncher::SetSpeedVar },
++      { &EV_SkeetLauncher_SetXvar,           ( Response )&SkeetLauncher::SetXvar },
++      { &EV_SkeetLauncher_SetYvar,           ( Response )&SkeetLauncher::SetYvar },
++      { &EV_SkeetLauncher_SetZvar,           ( Response )&SkeetLauncher::SetZvar },
+file sniperrifle.cpp 0216933b0ebdb283eb5b399959ee6f676002f036a50e9864230d2c3d5295a40e 9d1b69647b7208cd4e63df66a5d1abe0fda20729d913fad8023ba4eea0759c06 crlf nonl
+@ 120 4 74604be2264a212a
++	   { &EV_Weapon_SecondaryUse,	( Response )&SniperRifle::SecondaryUse },
++	   { &EV_SniperRifle_Ready,	( Response )&SniperRifle::DoneRaising },
++	   { &EV_Weapon_DoneRaising,	( Response )&SniperRifle::Open },
++	   { &EV_Weapon_Shoot,			( Response )&SniperRifle::Shoot },
+file speargun.cpp 7c4424a82c73599033d8d439d58164aeff21c455520db659eeb68bae2ef6313a 192b61913517a49895d44d04e88154b71cf68e5eef9846c5f386110e611fdefc crlf nl
+@ 127 1 db0bc6817eab3c46
++#include "speargun.h"
+@ 135 1 acd1af1a5391a2d8
++	   { &EV_Touch,				( Response )&Spear::Hit },
+@ 271 1 c2a1704bfe54fb6e
++	   { &EV_Weapon_Shoot,	( Response )&SpearGun::Shoot },
+file specialfx.cpp 5da0cc99d55bf799c1174da6d12e8a5b9de17bd3482aa04ebceaa51516e75388 0c47b7abc2f9b8a90f5f57bd1320405d718958ab6a3dce203627eae198ac8b32 crlf nl
+@ 591 2 c58b02f2f3b99a27
++	   { &EV_Bubble_Think,	( Response )&Bubble::Think },
++		//{ &EV_Touch,			( Response )&Bubble::Touch },
+@ 665 9 0fc5456faa6a602a
++      { &EV_Activate,               ( Response )&FuncBeam::Activate },
++      { &EV_FuncBeam_Activate,      ( Response )&FuncBeam::Activate },
++      { &EV_FuncBeam_Deactivate,    ( Response )&FuncBeam::Deactivate },
++      { &EV_FuncBeam_Diameter,      ( Response )&FuncBeam::SetDiameter },
++      { &EV_FuncBeam_Lightstyle,    ( Response )&FuncBeam::SetLightstyle },
++      { &EV_FuncBeam_Maxoffset,     ( Response )&FuncBeam::SetMaxoffset },
++      { &EV_FuncBeam_Minoffset,     ( Response )&FuncBeam::SetMinoffset },
++      { &EV_FuncBeam_Color,         ( Response )&FuncBeam::SetColor },
++      { &EV_FuncBeam_SetTarget,     ( Response )&FuncBeam::SetTarget },
+@ 1148 3 f6a206dde89576f1
++      { &EV_Activate,               ( Response )&FuncBeam::Activate },
++      { &EV_Sprite_Activate,        ( Response )&FuncBeam::Activate },
++      { &EV_Sprite_Deactivate,      ( Response )&FuncBeam::Deactivate },
+file spidermine.cpp 17812a2ab2dc595849f15684da38037b4d310bea1f22158d03a3442c09f907de 4716613a877ded95e4d3d9a4a271d8bb9bb73fff89ef88821c46ccbb3b6b7a09 crlf nl
+@ 193 6 52e89d10d801c3f1
++	   { &EV_Touch,				         ( Response )&Mine::SlideOrStick },
++      { &EV_Killed,				         ( Response )&Mine::Explode },
++	   { &EV_Mine_Explode,	            ( Response )&Mine::Explode },
++      { &EV_Trigger_Effect,				( Response )&Mine::SlideOrStick },
++      { &EV_Mine_CheckForTargets,   	( Response )&Mine::CheckForTargets },
++      { &EV_Mine_Run,                	( Response )&Mine::Run },
+@ 475 3 9c3b11244bbe1b42
++	   { &EV_Weapon_Shoot,              ( Response )&SpiderMine::Shoot },
++      { &EV_Weapon_DoneFiring,         ( Response )&SpiderMine::DoneFiring },
++      { &EV_Weapon_SecondaryUse,       ( Response )&SpiderMine::ChangeToDetonator },
+@ 668 3 14b64f692a668c15
++	   { &EV_Weapon_Shoot,              ( Response )&Detonator::Shoot },
++      { &EV_Weapon_DoneFiring,         ( Response )&Detonator::DoneFiring },
++      { &EV_Weapon_SecondaryUse,       ( Response )&Detonator::CycleCamera },
+file str.h 0bcd237821282c97bfa2028d7f881620ca7ed9520be3000ce9d6a87926125448 1dc9bc0e95a92643d2c3f036eccc9903814c797f11627fd143528d20c24b1866 crlf nl
+@ 42 1 05ceb15f75d75276
++#if defined(_WIN32)
+file stungun.cpp cb760569565e60a4d5b6f5fcf69cb1e71ec8884be2f2b6d07898e45fdc844ca5 9481083cb925740eef5386df0010f8959e4068d990350fc7a9cec555da888de8 crlf nl
+@ 40 1 d6bc9c14af514e03
++	   { &EV_Weapon_Shoot,              ( Response )&Stungun::Shoot },
+file surface.cpp e911b1b8337314a609a9f75010394f24da334bfcf69cc9910d09216bf2278972 364cb0420f30a1d2981043c46e2f71d30460fe32f57bdeb53514fb0ab43bfa85 crlf nl
+@ 129 10 c7e7f8db22d61300
++	   { &EV_Surface_TransOn,					( Response )&SurfaceModifier::TranslationOn },
++	   { &EV_Surface_TransOff,					( Response )&SurfaceModifier::TranslationOff },
++	   { &EV_Surface_TransToggle,				( Response )&SurfaceModifier::TranslationToggle },
++	   { &EV_Surface_TransMag,					( Response )&SurfaceModifier::SetTranslationMagnitude },
++	   { &EV_Surface_TransAngle,				( Response )&SurfaceModifier::SetTranslationAngle },
++      { &EV_Surface_Translucence,			( Response )&SurfaceModifier::SetTranslucence },
++	   { &EV_Surface_Magnitude,				( Response )&SurfaceModifier::SetMagnitude },
++	   { &EV_Surface_Frequency,				( Response )&SurfaceModifier::SetFrequency },
++	   { &EV_Surface_DamageFrame,  			( Response )&SurfaceModifier::SetDamageFrame },
++      { &EV_Surface_Damage,        			( Response )&SurfaceModifier::SetDamage },
+file testweapon.cpp fc205b235b10a2ddc97d9473dddad65ae354544f3e47d1444231ff6333261cef 9f2d3edf518d78e9c902145576de146401f0927d6a8ed4b75160cc88a7d2c6af crlf nl
+@ 43 2 b1dd57d41b2bbe18
++	   { &EV_Weapon_Shoot,			( Response )&TestWeapon::Shoot },
++		{ &EV_Weapon_DoneFiring,	( Response )&TestWeapon::Done },
+file thrall.cpp 722cb724c98f1bc14bc516caa4a07196e273ec970371a4d842c7b051f3f9b62b 5d48e1a06dc5b6f4be16302f8862dacadaa4efb17324e3ab366228e966e3628f crlf nl
+@ 93 4 52076067c4e430d3
++      { &EV_ThrallMaster_FirePulse,     ( Response )&ThrallMaster::FirePulse },
++      { &EV_ThrallMaster_FireRockets,   ( Response )&ThrallMaster::FireRockets },
++      { &EV_Sentient_WeaponUse,         ( Response )&ThrallMaster::WeaponUse },
++      { &EV_ThrallMaster_GibFest,       ( Response )&ThrallMaster::GibFest },
+@ 432 2 053b329ed7cd3394
++	   { &EV_Weapon_Shoot,        ( Response )&ThrallGun::Shoot },
++      { &EV_Weapon_SecondaryUse, ( Response )&ThrallGun::SecondaryUse },
+@ 499 2 8d029514d4cdae16
++      { &EV_Touch,                   ( Response )&DrunkMissile::Explode },
++      { &EV_DrunkMissile_HeatSeek,   ( Response )&DrunkMissile::HeatSeek },
+@ 816 1 fc02171964221c60
++      { &EV_Touch,                   ( Response )&ThrallPulse::Explode },
+@ 949 1 439be1d97ab7c44f
++      { &EV_Touch,            ( Response )&ThrallPulseDebris::Touch },
+file trigger.cpp 2c3e627c45db8141171fbd544455c6f8d660f21f77f6387586ba28cf5921283f bd3fe780f9bf1884064ecc1fca1b6234603b16d6b92ff7bc6b67148f379e91b7 crlf nl
+@ 484 11 cef12a1bbc1b9d81
++	   { &EV_Trigger_SetWait,				( Response )&Trigger::EventSetWait },
++	   { &EV_Trigger_SetDelay,				( Response )&Trigger::EventSetDelay },
++	   { &EV_Trigger_SetCount,				( Response )&Trigger::EventSetCount },
++	   { &EV_Trigger_SetMessage,			( Response )&Trigger::EventSetMessage },
++	   { &EV_Trigger_SetNoise,				( Response )&Trigger::EventSetNoise },
++	   { &EV_Touch,							( Response )&Trigger::TriggerStuff },
++	   { &EV_Killed,							( Response )&Trigger::TriggerStuff },
++	   { &EV_Activate,						( Response )&Trigger::TriggerStuff },
++	   { &EV_Trigger_ActivateTargets,	( Response )&Trigger::ActivateTargets },
++	   { &EV_Trigger_SetKey,				( Response )&Trigger::EventSetKey },
++	   { &EV_Trigger_StartThread,			( Response )&Trigger::StartThread },
+@ 889 1 ab30d5eecef6183d
++	   { &EV_Trigger_Effect,				( Response )&TouchField::SendEvent },
+@ 1058 2 954b48f697844df8
++	   { &EV_Damage,						( Response )&DamageThreshold::DamageEvent },
++	   { &EV_DamageThreshold_Setup,	( Response )&DamageThreshold::Setup },
+@ 1161 1 4ee79058d74455dc
++		{ &EV_Trigger_Effect,		( Response )&TriggerSecret::FoundSecret },
+@ 1217 1 e925740a27c6c98a
++	   { &EV_Trigger_Effect,			( Response )&TriggerPush::Push },
+@ 1284 1 085ad15b05a2a583
++	   { &EV_Trigger_Effect,			( Response )&TriggerPushAny::Push },
+@ 1379 4 7a8c191979156a67
++	   { &EV_Trigger_Effect,						( Response )&TriggerPlaySound::ToggleSound },
++	   { &EV_TriggerPlaySound_SetVolume,		( Response )&TriggerPlaySound::SetVolume },
++	   { &EV_TriggerPlaySound_SetAttenuation,	( Response )&TriggerPlaySound::SetAttenuation },
++	   { &EV_TriggerPlaySound_SetChannel,		( Response )&TriggerPlaySound::SetChannel },
+@ 1581 1 13d5bdf5be97bcb6
++	   { &EV_Trigger_Effect,						( Response )&RandomSpeaker::TriggerSound },
+@ 1635 1 f0817b9601dd15cd
++		{ &EV_Trigger_Effect,		( Response )&TriggerChangeLevel::ChangeLevel },
+@ 1737 1 ab54178df87e87df
++	   { &EV_Use,		( Response )&TriggerUse::TriggerStuff },
+@ 1801 3 0c3786b9732f68b8
++		{ &EV_Trigger_Effect,		   ( Response )&TriggerHurt::Hurt },
++		{ &EV_TriggerHurt_SetDamage,  ( Response )&TriggerHurt::SetDamage },
++	   { &EV_Touch,						( Response )&Trigger::TriggerStuff },
+@ 1859 2 cc0da3556b463d03
++      { &EV_Trigger_ActivateTargets,	( Response )&TriggerDamageTargets::DamageTargets },
++      { &EV_Damage,						   ( Response )&TriggerDamageTargets::PassDamage },
+@ 2050 2 a58192d30d9b75e8
++	   { &EV_Trigger_Effect,						( Response )&TriggerParticles::SpawnParticles },
++	   { &EV_TriggerParticles_SetDirection,	( Response )&TriggerParticles::SetDirection },
+@ 2155 2 13d136d8220f9937
++	   { &EV_RandomTriggerParticles_SpawnParticles, ( Response )&RandomTriggerParticles::RandomParticles },
++	   { &EV_Trigger_Effect,						      ( Response )&RandomTriggerParticles::ToggleParticles },
+@ 2272 1 fc3c0438395fc172
++	   { &EV_Use,		( Response )&TriggerCameraUse::TriggerCamera },
+@ 2364 2 67fd56bd5c898307
++		{ &EV_Trigger_Effect,		   ( Response )&TriggerMutate::Mutate },
++	   { &EV_Touch,						( Response )&Trigger::TriggerStuff },
+@ 2404 1 a66936eb054ae7b7
++		{ &EV_Trigger_Effect,		( Response )&TriggerExit::DisplayExitSign },
+file turret.cpp bd88cb17f111f725826708cb86a9955d53b74f9991dce9ff862aa77e14a8bb56 aa17bf6c6ec3d91f2628ed9fa9524cf13b746cd684a48708e213b6c0feb3a408 crlf nl
+@ 140 17 cce7d46516a54957
++	   { &EV_Turret_GoUp,				( Response )&Turret::GoUp },
++	   { &EV_Turret_GoDown,				( Response )&Turret::GoDown },
++		{ &EV_Turret_Down,				( Response )&Turret::Down },
++		{ &EV_Turret_Seek,				( Response )&Turret::Seek },
++		{ &EV_Turret_Turn,				( Response )&Turret::Turn },
++		{ &EV_Turret_EndSeek,			( Response )&Turret::EndSeek },
++		{ &EV_Turret_Attack,				( Response )&Turret::Fire },
++		{ &EV_Turret_CheckVicinity,	( Response )&Turret::CheckVicinity },
++		{ &EV_Turret_AttackStart,		( Response )&Turret::AttackStart },
++		{ &EV_Turret_AttackFinished,	( Response )&Turret::AttackFinished },
++      { &EV_Turret_Activate,	      ( Response )&Turret::Activate },
++      { &EV_Turret_Deactivate,	   ( Response )&Turret::Deactivate },
++      { &EV_Turret_Lagtime,	      ( Response )&Turret::Lagtime },
++      { &EV_Turret_SetSightTime,    ( Response )&Turret::SetSightTime },
++		{ &EV_Pain,							( Response )&Turret::Pain },
++		{ &EV_Killed,						( Response )&Turret::Killed },
++		{ &EV_Activate,					( Response )&Turret::Activate },
+file vehicle.cpp 671d4a1edbb81df224d2529b463bc091b023c446cf94ef701e41cdd10f9e113f 56bace853893ce4dcd66f6c7948419ff0398baadde196c9434d7bcd1c8e0f26f crlf nl
+@ 261 17 6574231385955c62
++	   { &EV_Blocked,					      ( Response )&Vehicle::VehicleBlocked },
++	   { &EV_Touch,					      ( Response )&Vehicle::VehicleTouched },
++	   { &EV_Use,						      ( Response )&Vehicle::DriverUse },
++	   { &EV_Vehicle_Start,			      ( Response )&Vehicle::VehicleStart },
++	   { &EV_Vehicle_Drivable,		      ( Response )&Vehicle::Drivable },
++	   { &EV_Vehicle_UnDrivable,	      ( Response )&Vehicle::UnDrivable },
++	   { &EV_Vehicle_Jumpable,	         ( Response )&Vehicle::Jumpable },
++	   { &EV_Vehicle_SeatAnglesOffset,  ( Response )&Vehicle::SeatAnglesOffset },
++	   { &EV_Vehicle_SeatOffset,        ( Response )&Vehicle::SeatOffset },
++	   { &EV_Vehicle_Lock,		         ( Response )&Vehicle::Lock },
++	   { &EV_Vehicle_UnLock,	         ( Response )&Vehicle::UnLock },
++      { &EV_Vehicle_SetWeapon,         ( Response )&Vehicle::SetWeapon },
++      { &EV_Vehicle_DriverAnimation,   ( Response )&Vehicle::DriverAnimation },
++      { &EV_Vehicle_SetSpeed,          ( Response )&Vehicle::SetSpeed },
++      { &EV_Vehicle_SetTurnRate,       ( Response )&Vehicle::SetTurnRate },
++      { &EV_Vehicle_SteerInPlace,      ( Response )&Vehicle::SteerInPlace },
++      { &EV_Vehicle_ShowWeapon,        ( Response )&Vehicle::ShowWeaponEvent },
+@ 1174 3 76c0e15eca475e07
++		{ &EV_Damage,				( Response )&Entity::DamageEvent },
++		{ &EV_Killed,				( Response )&DrivableVehicle::Killed },
++	   { &EV_Item_Respawn,		( Response )&DrivableVehicle::Respawn },
+file viewthing.cpp d3b284b3e493a2ea0fcdb078607d46cb3ddbb567c701ac6325b1a32eecff9920 379ddb8c9e8750a74bedaea4423ef10e392b433e4972425d75379abe010a61d6 crlf nl
+@ 146 1 37f3e4b56faf3011
++// Portability: ViewMaster is a Listener, but was registered as an Entity, so
++// save games wrote it as one and loading called SetEntNum on memory past the
++// object (harmless only with the 1998 binary's memory layout).
++CLASS_DECLARATION( Listener, ViewMaster, NULL );
+@ 181 28 514415eb78d6b9ef
++	   { &EV_ViewThing_Spawn,				( Response )&ViewMaster::Spawn },
++	   { &EV_ViewThing_Next,				( Response )&ViewMaster::Next },
++	   { &EV_ViewThing_Prev,				( Response )&ViewMaster::Prev },
++	   { &EV_ViewThing_SetModel,			( Response )&ViewMaster::SetModelEvent },
++		{ &EV_ViewThing_DeleteAll,			( Response )&ViewMaster::DeleteAll },
++	   { &EV_ViewThing_ToggleAnimate,	( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_NextFrame,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_PrevFrame,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_NextAnim,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_PrevAnim,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_ScaleUp,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_ScaleDown,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_SetScale,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_SetYaw,				( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_SetPitch,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_SetRoll,			( Response )&ViewMaster::PassEvent },
++		{ &EV_ViewThing_SetAngles,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_Attach,				( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_Detach,				( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_DetachAll,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_Delete,				( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_BoneGroup, 		( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_BoneNum,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_SetOrigin,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_BoneAngles,		( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_NextSkin,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_PrevSkin,			( Response )&ViewMaster::PassEvent },
++	   { &EV_ViewThing_AutoAnimate,		( Response )&ViewMaster::PassEvent },
+@ 416 26 383773ddaaabae2d
++	   { &EV_ViewThing_Think,				( Response )&Viewthing::Think },
++	   { &EV_LastFrame,     				( Response )&Viewthing::LastFrameEvent },
++	   { &EV_ViewThing_ToggleAnimate,	( Response )&Viewthing::ToggleAnimateEvent },
++	   { &EV_ViewThing_SetModel,			( Response )&Viewthing::SetModelEvent },
++	   { &EV_ViewThing_NextFrame,			( Response )&Viewthing::NextFrameEvent },
++	   { &EV_ViewThing_PrevFrame,			( Response )&Viewthing::PrevFrameEvent },
++	   { &EV_ViewThing_NextAnim,			( Response )&Viewthing::NextAnimEvent },
++	   { &EV_ViewThing_PrevAnim,			( Response )&Viewthing::PrevAnimEvent },
++	   { &EV_ViewThing_ScaleUp,			( Response )&Viewthing::ScaleUpEvent },
++	   { &EV_ViewThing_ScaleDown,			( Response )&Viewthing::ScaleDownEvent },
++	   { &EV_ViewThing_SetScale,			( Response )&Viewthing::SetScaleEvent },
++	   { &EV_ViewThing_SetYaw,				( Response )&Viewthing::SetYawEvent },
++	   { &EV_ViewThing_SetPitch,			( Response )&Viewthing::SetPitchEvent },
++	   { &EV_ViewThing_SetRoll,			( Response )&Viewthing::SetRollEvent },
++	   { &EV_ViewThing_SetAngles,			( Response )&Viewthing::SetAnglesEvent },
++	   { &EV_ViewThing_Attach,				( Response )&Viewthing::AttachModel },
++	   { &EV_ViewThing_Detach,				( Response )&Viewthing::Delete },
++	   { &EV_ViewThing_DetachAll, 		( Response )&Viewthing::DetachAll },
++	   { &EV_ViewThing_Delete, 		   ( Response )&Viewthing::Delete },
++	   { &EV_ViewThing_BoneGroup, 		( Response )&Viewthing::BoneGroup },
++	   { &EV_ViewThing_BoneNum,			( Response )&Viewthing::BoneNum },
++	   { &EV_ViewThing_SetOrigin,			( Response )&Viewthing::ChangeOrigin },
++	   { &EV_ViewThing_BoneAngles,		( Response )&Viewthing::ChangeBoneAngles },
++	   { &EV_ViewThing_NextSkin,			( Response )&Viewthing::NextSkinEvent },
++	   { &EV_ViewThing_PrevSkin,			( Response )&Viewthing::PrevSkinEvent },
++	   { &EV_ViewThing_AutoAnimate,		( Response )&Viewthing::AutoAnimateEvent },
+file weapon.cpp 50cab6049e2adf6ee79bf779e0f9b38d698a5ff0c57698e8189d6a79bb870cd3 f483c148030d1310a920aefb364c1f4d9c5292716d7a1711520ead315ca65004 crlf nl
+@ 546 23 2267fbaa0d083970
++	   { &EV_Item_Pickup,			         ( Response )&Weapon::PickupWeapon },
++	   { &EV_Weapon_FinishAttack,	         ( Response )&Weapon::FinishAttack },
++	   { &EV_Weapon_DoneLowering,	         ( Response )&Weapon::DoneLowering },
++	   { &EV_Weapon_DoneRaising,	         ( Response )&Weapon::DoneRaising },
++		{ &EV_Weapon_DoneFiring,	         ( Response )&Weapon::DoneFiring },
++	   { &EV_Weapon_Idle,			         ( Response )&Weapon::Idle },
++		{ &EV_Weapon_MuzzleFlash,           ( Response )&Weapon::EventMuzzleFlash },
++		{ &EV_WeaponSound,		         	( Response )&Weapon::WeaponSound },
++	   { &EV_Weapon_DoneReloading,         ( Response )&Weapon::DoneReloading },
++      { &EV_Weapon_SetAmmoClipSize,       ( Response )&Weapon::SetAmmoClipSize },
++      { &EV_Weapon_ProcessModelCommands,  ( Response )&Weapon::ProcessWeaponCommandsEvent },
++		{ &EV_Weapon_SetMaxRange,				( Response )&Weapon::SetMaxRangeEvent },
++		{ &EV_Weapon_SetMinRange,				( Response )&Weapon::SetMinRangeEvent },
++		{ &EV_Weapon_SetProjectileSpeed,		( Response )&Weapon::SetProjectileSpeedEvent },
++      { &EV_Weapon_SetKick,         		( Response )&Weapon::SetKick },
++      { &EV_Weapon_SecondaryUse,      		( Response )&Weapon::SecondaryUse },
++      { &EV_Weapon_PrimaryMode,      		( Response )&Weapon::PrimaryMode },
++      { &EV_Weapon_SecondaryMode,    		( Response )&Weapon::SecondaryMode },
++      { &EV_Weapon_ActionIncrement,    	( Response )&Weapon::SetActionLevelIncrement },
++      { &EV_Weapon_PutAwayAndRaise,    	( Response )&Weapon::PutAwayAndRaise },
++      { &EV_Weapon_Raise,    	            ( Response )&Weapon::Raise },
++      { &EV_Weapon_NotDroppable,    	   ( Response )&Weapon::NotDroppableEvent },
++      { &EV_Weapon_SetAimAnim,            ( Response )&Weapon::SetAimAnim },
+file worldspawn.cpp c5f8dda43a3aefccbb84a46ced299f7e5d991171e849f16c30b78605cc977273 012e0ade21336193edbe27926ba1e554f403803c95304b103ca5ab1a817807f7 crlf nl
+@ 520 1 791ac56c4dabebfa
++TargetList * World::GetTargetList( const str &targetname )
+@ 536 1 1472b5cf420830d4
++void World::AddTargetEntity( const str &targetname, Entity * ent )
+@ 544 1 a7b107398bbbfdf6
++void World::RemoveTargetEntity( const str &targetname, Entity * ent )
+@ 552 1 11955f800c9d0e99
++Entity * World::GetNextEntity( const str &targetname, Entity * ent )
+@ 598 1 b818ae7c1d3a9b98
++TargetList::TargetList( const str &tname )
+file worldspawn.h e8359514c4e54b51770d833b0c7ba3c8e5e7c8bf4fafdb6f72d2f0a8715d5380 f7fbecbb3d2c4dbccef7b084ac4db4bdb9b2e5bdda5cca48283245f2f53ab98d crlf nl
+@ 104 1 a479b7ae96a7d815
++      TargetList( const str &tname );
+@ 128 4 01e4e0f50c2d3b6f
++      TargetList  *GetTargetList( const str &targetname );
++      void        AddTargetEntity( const str &targetname, Entity * ent );
++      void        RemoveTargetEntity( const str &targetname, Entity * ent );
++      Entity      *GetNextEntity( const str &targetname, Entity * ent );

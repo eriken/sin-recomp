@@ -1,0 +1,5 @@
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+# The gameplay patch is checked by hashes: keep its bytes exactly as written.
+patches/*.sinpatch -text -whitespace
