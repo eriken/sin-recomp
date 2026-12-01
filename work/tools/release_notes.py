@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 
-FIRST = """SiN Recomp: SiN (Ritual, 1998) running natively on Apple-silicon Macs. Ritual's original gameplay code runs unmodified on a new engine, with its own renderer, sound, HUD, menus, save games, in-world terminals and movies, and a launcher that imports the game from your own SiN Gold (GOG or Steam). The app is signed and notarized by Apple. The full history is in docs/progress-log.md.
+FIRST = """SiN Recomp: SiN (Ritual, 1998) running natively on Apple-silicon Macs. Ritual's original gameplay code runs unmodified on a new engine, with its own renderer, sound, HUD, menus, save games, in-world terminals and movies, and a launcher that imports the game from your own SiN Gold (GOG or Steam). The app doesn't carry Ritual's code: it builds it on your Mac with Apple's Command Line Tools, which the launcher offers to install. The app is signed and notarized by Apple. The full history is in docs/progress-log.md.
 """
 
 
