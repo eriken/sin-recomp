@@ -498,5 +498,5 @@ Blocks 1–4 were written in the claude.ai project "sin-recomp" (`claude/progres
 ## Block 66 (2026-12-01)
 
 - The app no longer contains any of Ritual's SiN code. Instead, the launcher downloads Ritual's published SiN source from GitHub, checks that every file is exactly the expected release, applies SiN Recomp's patch and builds the game code on your Mac. That takes under a minute, and only happens again when an update changes it.
-- Building needs Apple's free Command Line Tools. If they're missing, the launcher shows "Install dependencies...", which opens Apple's installer, and "Copy the Terminal command" as a fallback; it continues by itself once they're installed. Homebrew isn't needed.
+- Building needs Apple's free Command Line Tools. If they're missing, the launcher shows "Install dependencies...", which opens Apple's installer, with a clipboard icon beside it that copies the Terminal command as a fallback (it turns into a check mark for a few seconds); it continues by itself once they're installed. Homebrew isn't needed.
 - "Uninstall game data..." also removes the built game code.

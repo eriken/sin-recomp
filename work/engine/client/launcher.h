@@ -23,7 +23,7 @@ namespace sinclient {
 
 class Launcher {
 public:
-	enum class Key { Up, Down, Left, Right, Enter, Back };
+	enum class Key { Up, Down, Left, Right, Enter, Back, Copy };
 	enum class Action { None, Play, ImportGog, ImportSteam, Uninstall, Quit, OptionsChanged, InstallTools, CopyCommand };
 	// Runs the game code's build (gamebuild.h buildGame) with a progress callback.
 	using Builder = std::function<bool(const std::function<void(float, const std::string&)>&, std::string&)>;
@@ -40,6 +40,14 @@ public:
 	bool gameCodeReady() const { return !buildNeeded_ || built_; }
 	void setBuilder(Builder b) { builder_ = std::move(b); }
 	Action key(Key k, Options& options);
+	// The mouse, in the same pixels as draw()'s view: hovering selects a row,
+	// a click chooses it (as Enter) or, on the clipboard icon, copies the command.
+	void hover(float x, float y);
+	Action click(float x, float y, Options& options);
+	// The command was copied: the icon flips to a check, and back after kCopiedSeconds.
+	void copied();
+	// Something moves on screen (the icon's flip): redraw often.
+	bool animating() const;
 	void draw(Renderer& r, const View& v, const Options& options, bool logo);
 
 	// Importing (then building the game code, when it's needed and not built)
@@ -54,12 +62,20 @@ public:
 	void setMessage(const std::string& m) { message_ = m; }
 
 private:
-	enum Row { RowInstall, RowCopy, RowPlay, RowGog, RowSteam, RowIntros, RowUninstall, RowQuit };
+	enum Row { RowInstall, RowPlay, RowGog, RowSteam, RowIntros, RowUninstall, RowQuit };
 	std::vector<Row> rows() const;
 	bool rowOff(Row row) const;
 	Row selectedRow() const;
 	void select(Row row);
 	int selected_ = 0;
+	struct Rect { float x = 0, y = 0, w = 0, h = 0; bool has(float px, float py) const { return px >= x && px < x + w && py >= y && py < y + h; } };
+	std::vector<std::pair<Row, Rect>> rowRects_;   // where draw() put each row, for the mouse
+	Rect iconRect_;                                 // the clipboard icon (none: w 0)
+	bool iconHover_ = false;
+	std::chrono::steady_clock::time_point copiedAt_;
+	bool copiedShown_ = false;
+	static constexpr float kCopiedSeconds = 5;
+	void drawCopyIcon(Renderer& r, const View& v, float x, float y, float size);
 	bool dataReady_ = false, installed_ = false;
 	bool buildNeeded_ = false, toolsReady_ = true, built_ = true;
 	bool confirm_ = false;   // Uninstall asked once: Enter again removes the data...

@@ -9,13 +9,14 @@
 
 namespace sinclient {
 
-// Rows: Install dependencies and Copy the Terminal command (only while Apple's
-// Command Line Tools are missing and the game code has to be built here), Play,
+// Rows: Install dependencies, with a clipboard icon that copies the Terminal
+// command (only while Apple's Command Line Tools are missing and the game code
+// has to be built here), Play,
 // Import from GOG, Import from Steam, Intro movies, Uninstall, Quit (Full Screen
 // is in the game's Video menu).
 std::vector<Launcher::Row> Launcher::rows() const {
 	std::vector<Row> r;
-	if (toolsMissing()) { r.push_back(RowInstall); r.push_back(RowCopy); }
+	if (toolsMissing()) r.push_back(RowInstall);
 	for (Row x : {RowPlay, RowGog, RowSteam, RowIntros, RowUninstall, RowQuit}) r.push_back(x);
 	return r;
 }
@@ -47,7 +48,7 @@ void Launcher::setGameCode(bool needed, bool toolsReady, bool built) {
 	toolsReady_ = toolsReady;
 	built_ = built;
 	if (toolsMissing() && !missingBefore) select(RowInstall);   // the first thing to do
-	else if (!toolsMissing() && (was == RowInstall || was == RowCopy)) select(dataReady_ ? RowPlay : RowGog);
+	else if (!toolsMissing() && was == RowInstall) select(dataReady_ ? RowPlay : RowGog);
 	else select(was);
 }
 
@@ -63,6 +64,7 @@ Launcher::Action Launcher::key(Key k, Options& o) {
 	if (k == Key::Up) { selected_ = (selected_ + n - 1) % n; return Action::None; }
 	if (k == Key::Down) { selected_ = (selected_ + 1) % n; return Action::None; }
 	if (k == Key::Back) return Action::Quit;
+	if (k == Key::Copy) return toolsMissing() ? Action::CopyCommand : Action::None;
 	bool change = k == Key::Left || k == Key::Right || k == Key::Enter;
 	Row row = selectedRow();
 	if (row == RowIntros && change) { o.introMovies = !o.introMovies; return Action::OptionsChanged; }
@@ -70,7 +72,6 @@ Launcher::Action Launcher::key(Key k, Options& o) {
 	const char* toolsFirst = "First install Apple's Command Line Tools (Install dependencies, at the top).";
 	switch (row) {
 	case RowInstall: return Action::InstallTools;
-	case RowCopy: return Action::CopyCommand;
 	case RowPlay:
 		if (!dataReady_) { message_ = toolsMissing() ? toolsFirst : "Import SiN Gold first, from GOG or Steam."; return Action::None; }
 		if (!gameCodeReady()) {
@@ -92,6 +93,77 @@ Launcher::Action Launcher::key(Key k, Options& o) {
 		return Action::Uninstall;
 	case RowQuit: return Action::Quit;
 	default: return Action::None;
+	}
+}
+
+void Launcher::hover(float x, float y) {
+	iconHover_ = iconRect_.w > 0 && iconRect_.has(x, y);
+	if (busy_ || iconHover_) return;
+	for (auto& [row, rect] : rowRects_)
+		if (rect.has(x, y) && row != selectedRow()) { confirm_ = false; select(row); }
+}
+
+Launcher::Action Launcher::click(float x, float y, Options& o) {
+	if (busy_) return Action::None;
+	if (iconRect_.w > 0 && iconRect_.has(x, y)) return Action::CopyCommand;
+	for (auto& [row, rect] : rowRects_)
+		if (rect.has(x, y)) {
+			if (row != selectedRow()) { confirm_ = false; select(row); }
+			return key(Key::Enter, o);
+		}
+	return Action::None;
+}
+
+void Launcher::copied() {
+	copiedAt_ = std::chrono::steady_clock::now();
+	copiedShown_ = true;
+}
+
+bool Launcher::animating() const {
+	return copiedShown_ && std::chrono::duration<float>(std::chrono::steady_clock::now() - copiedAt_).count() < kCopiedSeconds + 0.6f;
+}
+
+// A clipboard (board, clip, three lines of text), or after a copy a green check
+// that the board flips into (0.3 s, squeezed sideways like a card turning over),
+// holds, and fades back into the board over the last 0.5 s of kCopiedSeconds.
+void Launcher::drawCopyIcon(Renderer& r, const View& v, float x, float y, float size) {
+	float t = copiedShown_ ? std::chrono::duration<float>(std::chrono::steady_clock::now() - copiedAt_).count() : 1e9f;
+	if (t > kCopiedSeconds + 0.5f && copiedShown_) {
+		copiedShown_ = false;
+		if (message_.compare(0, 7, "Copied ") == 0) message_.clear();   // the copy's note goes with the check
+	}
+	const float flip = 0.15f;
+	float squeeze = 1, checkAlpha = 0, boardAlpha = 1;
+	if (t < flip) squeeze = 1 - t / flip;                                                     // board turning away
+	else if (t < 2 * flip) { squeeze = (t - flip) / flip; checkAlpha = 1; boardAlpha = 0; }   // check turning in
+	else if (t < kCopiedSeconds) { checkAlpha = 1; boardAlpha = 0; }
+	else if (t < kCopiedSeconds + 0.5f) { float f = (t - kCopiedSeconds) / 0.5f; checkAlpha = 1 - f; boardAlpha = f; }
+	float cx = x + size / 2;
+	auto box = [&](float bx, float by, float bw, float bh, const float c[4], float a) {   // squeezed about the icon's middle
+		float col[4] = {c[0], c[1], c[2], c[3] * a};
+		r.fillRect(cx + (bx - size / 2) * squeeze, y + by, bw * squeeze, bh, col, v);
+	};
+	float px = std::max(1.f, std::round(size / 12));   // one icon pixel
+	if (boardAlpha > 0) {
+		float ink[4] = {0.85f, 0.85f, 0.85f, 1}, hot[4] = {1.0f, 0.55f, 0.15f, 1}, back[4] = {0.02f, 0.02f, 0.03f, 1};
+		const float* c = iconHover_ ? hot : ink;
+		box(size * 0.18f, size * 0.12f, size * 0.64f, size * 0.82f, c, boardAlpha);                 // board
+		box(size * 0.18f + px, size * 0.12f + px, size * 0.64f - 2 * px, size * 0.82f - 2 * px, back, boardAlpha);
+		box(size * 0.34f, size * 0.04f, size * 0.32f, size * 0.18f, c, boardAlpha);                 // clip
+		for (int i = 0; i < 3; i++) box(size * 0.3f, size * (0.38f + 0.16f * i), size * (i == 2 ? 0.26f : 0.4f), px, c, boardAlpha);   // text lines
+	}
+	if (checkAlpha > 0) {
+		float green[4] = {0.35f, 0.9f, 0.4f, 1};
+		// Two strokes of square dots: down to the corner, then up to the right.
+		auto stroke = [&](float x0, float y0, float x1, float y1) {
+			int n = int(std::max(std::fabs(x1 - x0), std::fabs(y1 - y0)) * size / px) + 1;
+			for (int i = 0; i <= n; i++) {
+				float f = float(i) / n;
+				box((x0 + (x1 - x0) * f) * size - px, (y0 + (y1 - y0) * f) * size - px, 2.5f * px, 2.5f * px, green, checkAlpha);
+			}
+		};
+		stroke(0.16f, 0.52f, 0.4f, 0.78f);
+		stroke(0.4f, 0.78f, 0.86f, 0.22f);
 	}
 }
 
@@ -175,12 +247,13 @@ void Launcher::draw(Renderer& r, const View& v, const Options& o, bool logo) {
 	auto list = rows();
 	Row sel = selectedRow();
 	float x = std::max(glyph, (v.width - 44 * glyph) / 2);
+	rowRects_.clear();
+	iconRect_ = Rect();
 	for (Row row : list) {
 		const char* label = "";
 		std::string value;
 		switch (row) {
 		case RowInstall: label = "Install dependencies..."; break;
-		case RowCopy: label = "Copy the Terminal command"; break;
 		case RowPlay: label = "Play"; break;
 		case RowGog: label = "Import SiN Gold from GOG..."; break;
 		case RowSteam: label = "Import SiN Gold from Steam..."; break;
@@ -193,6 +266,12 @@ void Launcher::draw(Renderer& r, const View& v, const Options& o, bool logo) {
 		if (on) Menu::text(r, v, ">", x, y, glyph, hi);
 		Menu::text(r, v, label, x + glyph * 2, y, glyph, tint);
 		if (!value.empty()) Menu::text(r, v, "< " + value + " >", x + glyph * 38, y, glyph, on ? hi : white);
+		float labelW = strlen(label) * glyph;
+		if (row == RowInstall) {
+			iconRect_ = {x + glyph * 2 + labelW + glyph * 0.8f, y - glyph * 0.25f, glyph * 1.5f, glyph * 1.5f};
+			drawCopyIcon(r, v, iconRect_.x + glyph * 0.15f, iconRect_.y + glyph * 0.1f, glyph * 1.2f);
+		}
+		rowRects_.push_back({row, {x, y - glyph * 0.3f, glyph * 2 + (value.empty() ? labelW : glyph * 42), glyph * 1.6f}});
 		y += glyph * 1.6f;
 	}
 	y += glyph;
@@ -228,9 +307,9 @@ void Launcher::draw(Renderer& r, const View& v, const Options& o, bool logo) {
 	Menu::text(r, v, status, x + glyph * 2, y, small, problem ? hi : gold);
 	// What to pick, while an import item is selected.
 	const char* hint = nullptr;
-	if (sel == RowInstall) hint = "Opens Apple's installer for its free Command Line Tools: click Install there.";
-	std::string copyHint = std::string("Copies \"") + buildToolsCommand() + "\", for Terminal, if the installer won't open.";
-	if (sel == RowCopy) hint = copyHint.c_str();
+	std::string installHint = iconHover_ ? std::string("Copies \"") + buildToolsCommand() + "\" for Terminal, if the installer won't open."
+	                                     : "Opens Apple's installer. The clipboard icon (or C) copies the command.";
+	if (sel == RowInstall || iconHover_) hint = installHint.c_str();
 	if (sel == RowGog) hint = "Pick GOG's SiN Gold installer for Mac (sin_gold_...pkg) in Downloads.";
 	if (sel == RowSteam) hint = "Pick Steam's SiN Gold folder (e.g. Downloads/SiN-Steam): see the project page.";
 	std::string uninstallHint = "Removes the game data and game code from " + tilde(installDir_) + ". Saves stay.";

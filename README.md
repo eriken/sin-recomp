@@ -14,7 +14,7 @@ You need a Mac with Apple silicon, macOS 15 or later, and your own copy of **SiN
 
 1. Download `SiN-Recomp-<version>.dmg` from [Releases](../../releases), open it and drag **SiN Recomp** into Applications.
 2. Open it. The app is signed and notarized by Apple, so macOS only asks once whether you want to open an app downloaded from the internet.
-3. The first time, the launcher asks for Apple's free **Command Line Tools**: choose **Install dependencies...** and click Install in Apple's installer. SiN Recomp uses them to build SiN's game code on your Mac (see [Licence](#licence)). If Apple's installer doesn't open, choose **Copy the Terminal command** and paste it into Terminal.
+3. The first time, the launcher asks for Apple's free **Command Line Tools**: choose **Install dependencies...** and click Install in Apple's installer. SiN Recomp uses them to build SiN's game code on your Mac (see [Licence](#licence)). If Apple's installer doesn't open, click the clipboard icon beside it to copy the Terminal command, then paste it into Terminal.
 4. In the launcher, import your game:
    - **GOG:** download GOG's SiN Gold installer for Mac (`sin_gold_....pkg`), choose **Import SiN Gold from GOG** and pick it. Nothing gets installed; the launcher only copies the game files out of it.
    - **Steam:** SiN Gold is a Windows game, so Steam for Mac won't install it. Valve's `steamcmd` can download it (needs [Homebrew](https://brew.sh)). Put your Steam username in place of `YOUR_STEAM_NAME`:

@@ -337,14 +337,29 @@ int main(int argc, char** argv) {
 			// times a second to see whether the game quit, and more often while an
 			// import's progress bar moves.
 			SDL_Event ev;
-			bool got = SDL_WaitEventTimeout(&ev, launcher.busy() ? 50 : 250);
+			bool got = SDL_WaitEventTimeout(&ev, launcher.busy() || launcher.animating() ? 16 : 250);
 			for (; got; got = SDL_PollEvent(&ev)) {
 				if (ev.type == SDL_EVENT_QUIT) return 0;
-				if (ev.type != SDL_EVENT_KEY_DOWN) continue;
 				using L = sinclient::Launcher;
-				SDL_Keycode k = ev.key.key;
+				// The mouse: window points to the drawing's pixels.
+				auto toPixels = [&](float& mx, float& my) {
+					int pw, ph, ww, wh;
+					SDL_GetWindowSizeInPixels(window, &pw, &ph);
+					SDL_GetWindowSize(window, &ww, &wh);
+					mx *= float(pw) / std::max(1, ww);
+					my *= float(ph) / std::max(1, wh);
+				};
 				L::Action a = L::Action::None;
-				if (k == SDLK_UP) a = launcher.key(L::Key::Up, options);
+				if (ev.type == SDL_EVENT_MOUSE_MOTION) { float mx = ev.motion.x, my = ev.motion.y; toPixels(mx, my); launcher.hover(mx, my); continue; }
+				if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN && ev.button.button == SDL_BUTTON_LEFT) {
+					float mx = ev.button.x, my = ev.button.y;
+					toPixels(mx, my);
+					a = launcher.click(mx, my, options);
+				} else if (ev.type != SDL_EVENT_KEY_DOWN) continue;
+				SDL_Keycode k = ev.type == SDL_EVENT_KEY_DOWN ? ev.key.key : SDLK_UNKNOWN;
+				if (k == SDLK_UNKNOWN) {}
+				else if (k == SDLK_C) a = launcher.key(L::Key::Copy, options);
+				else if (k == SDLK_UP) a = launcher.key(L::Key::Up, options);
 				else if (k == SDLK_DOWN) a = launcher.key(L::Key::Down, options);
 				else if (k == SDLK_LEFT) a = launcher.key(L::Key::Left, options);
 				else if (k == SDLK_RIGHT) a = launcher.key(L::Key::Right, options);
@@ -362,9 +377,10 @@ int main(int argc, char** argv) {
 					else launcher.setMessage("Apple's installer couldn't be opened: use Copy the Terminal command instead.");
 				}
 				if (a == L::Action::CopyCommand) {
-					if (SDL_SetClipboardText(sinclient::buildToolsCommand()))
-						launcher.setMessage("Copied. Paste it in Terminal (Cmd+V) and press Return.");
-					else launcher.setMessage(std::string("Couldn't copy. In Terminal, type: ") + sinclient::buildToolsCommand());
+					if (SDL_SetClipboardText(sinclient::buildToolsCommand())) {
+						launcher.copied();
+						launcher.setMessage(std::string("Copied \"") + sinclient::buildToolsCommand() + "\". Paste it in Terminal (Cmd+V), press Return.");
+					} else launcher.setMessage(std::string("Couldn't copy. In Terminal, type: ") + sinclient::buildToolsCommand());
 				}
 				if (a == L::Action::Uninstall) {
 					// Removes only the installed game data (~/Games/SiN Recomp, and an old
@@ -487,6 +503,7 @@ int main(int argc, char** argv) {
 					else if (what == "down") a = launcher.key(L::Key::Down, options);
 					else if (what == "enter") a = launcher.key(L::Key::Enter, options);
 					else if (what == "back") a = launcher.key(L::Key::Back, options);
+					else if (what == "copy") a = launcher.key(L::Key::Copy, options);
 					else if (what == "shot") {
 						std::vector<uint8_t> pixels(size_t(w) * h * 4);
 						glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
@@ -501,8 +518,10 @@ int main(int argc, char** argv) {
 					printf("launcher test: %s -> action %d\n", what.c_str(), int(a));
 					fflush(stdout);
 					if (a == L::Action::Play) { startGame(); printf("launcher: play -> game pid %d\n", int(game)); }
-					if (a == L::Action::CopyCommand && SDL_SetClipboardText(sinclient::buildToolsCommand()))
-						launcher.setMessage("Copied. Paste it in Terminal (Cmd+V) and press Return.");
+					if (a == L::Action::CopyCommand && SDL_SetClipboardText(sinclient::buildToolsCommand())) {
+						launcher.copied();
+						launcher.setMessage(std::string("Copied \"") + sinclient::buildToolsCommand() + "\". Paste it in Terminal (Cmd+V), press Return.");
+					}
 					if (events.empty()) return 0;
 				}
 			}
