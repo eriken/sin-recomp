@@ -98,6 +98,11 @@ jobs:
           hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null
           APP="$MOUNT/SiN Recomp.app"
           "$APP/Contents/MacOS/sin" --selftest
+          # The app carries no game code: build it from the DMG's own files, as a
+          # player's Mac does (downloads the pinned source), and load it in the
+          # signed app (its library-validation entitlement).
+          sh "$APP/Contents/Resources/gamebuild/build_game.sh" all "$RUNNER_TEMP/game" | grep -v '^compiled '
+          "$APP/Contents/MacOS/sin" --selftest --game "$RUNNER_TEMP/game/libsin_game.dylib"
           MIN=$(plutil -extract LSMinimumSystemVersion raw "$APP/Contents/Info.plist")
           echo "minimum macOS: $MIN"
           hdiutil detach "$MOUNT" >/dev/null

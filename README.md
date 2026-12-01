@@ -14,7 +14,8 @@ You need a Mac with Apple silicon, macOS 15 or later, and your own copy of **SiN
 
 1. Download `SiN-Recomp-<version>.dmg` from [Releases](../../releases), open it and drag **SiN Recomp** into Applications.
 2. Open it. The app is signed and notarized by Apple, so macOS only asks once whether you want to open an app downloaded from the internet.
-3. In the launcher, import your game:
+3. The first time, the launcher asks for Apple's free **Command Line Tools**: choose **Install dependencies...** and click Install in Apple's installer. SiN Recomp uses them to build SiN's game code on your Mac (see [Licence](#licence)). If Apple's installer doesn't open, choose **Copy the Terminal command** and paste it into Terminal.
+4. In the launcher, import your game:
    - **GOG:** download GOG's SiN Gold installer for Mac (`sin_gold_....pkg`), choose **Import SiN Gold from GOG** and pick it. Nothing gets installed; the launcher only copies the game files out of it.
    - **Steam:** SiN Gold is a Windows game, so Steam for Mac won't install it. Valve's `steamcmd` can download it (needs [Homebrew](https://brew.sh)). Put your Steam username in place of `YOUR_STEAM_NAME`:
 
@@ -25,7 +26,7 @@ You need a Mac with Apple silicon, macOS 15 or later, and your own copy of **SiN
      ```
 
      The `xattr` line stops macOS from wrongly reporting steamcmd as damaged. Then choose **Import SiN Gold from Steam** and pick the `SiN-Steam` folder in Downloads. A SiN Gold folder copied from a Windows PC works too.
-4. Press **Play**.
+5. Press **Play**. After an import, the launcher downloads Ritual's SiN source code from its public copy on GitHub and builds it, which takes under a minute.
 
 The original SiN without the Gold edition isn't supported, and neither is the Wages of Sin expansion.
 
@@ -61,6 +62,6 @@ A release is made by changing the number in `VERSION` on `main`; GitHub Actions 
 
 The code in this repository is free software under the [GNU General Public License, version 2 or (at your option) any later version](LICENSE). Some of it comes from Quake II via Yamagi Quake II, which uses the same licence.
 
-That licence doesn't cover Ritual's SiN game code. It isn't in this repository: `prepare_sources.py` downloads it from its upstream copy, where Ritual's own terms apply. Nor does it cover the game data, which comes from your own copy of SiN Gold. [THIRD_PARTY.md](THIRD_PARTY.md) lists every third-party part, its exact upstream version and its licence.
+That licence doesn't cover Ritual's SiN game code. It isn't in this repository or in the app: the app downloads it from its upstream copy and builds it on your Mac, and `prepare_sources.py` does the same for a development checkout. Ritual's own terms apply to it. Nor does it cover the game data, which comes from your own copy of SiN Gold. [THIRD_PARTY.md](THIRD_PARTY.md) lists every third-party part, its exact upstream version and its licence.
 
 The original game's executable was studied only to make this port behave the same way and work with the original game data. None of its code was copied: the notes in this repository describe its behaviour, and everything here was written anew or comes from the sources listed above.

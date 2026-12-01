@@ -2,7 +2,10 @@
 # Release package: a self-contained copy of SiN.app (every non-system library
 # it links copied into Contents/Frameworks and relinked there), signed, in
 # SiN-Recomp-<version>.dmg with an Applications shortcut. No game data is
-# included: the launcher imports it from the player's own SiN Gold.
+# included: the launcher imports it from the player's own SiN Gold. Nor is
+# Ritual's game code: the app carries Contents/Resources/gamebuild and builds
+# libsin_game.dylib on the player's Mac (client/gamebuild.h), so the
+# development library build_macos.sh put in the bundle is taken out here.
 #   sh work/engine/build_macos.sh && sh work/engine/package_macos.sh
 # SIGN_IDENTITY (a "Developer ID Application: ..." certificate in a keychain)
 # signs the app with the hardened runtime and a secure timestamp, and the DMG
@@ -22,8 +25,8 @@ rm -rf "$DIST"
 mkdir -p "$DIST/stage"
 APP="$DIST/SiN.app"   # worked on under a name without spaces, renamed at the end
 cp -R "$OUT/SiN.app" "$APP"
-# The game library is loaded by path (dlopen); give it an id inside the app.
-install_name_tool -id "@executable_path/libsin_game.dylib" "$APP/Contents/MacOS/libsin_game.dylib"
+rm -f "$APP/Contents/MacOS/libsin_game.dylib"
+[ -f "$APP/Contents/Resources/gamebuild/build_game.sh" ] || { echo "The app lacks Contents/Resources/gamebuild"; exit 1; }
 FW="$APP/Contents/Frameworks"
 mkdir -p "$FW"
 
@@ -38,7 +41,7 @@ resolve() {
 }
 # Copy each binary's outside libraries into Frameworks and point it at them,
 # following their own dependencies until none are left.
-queue="$APP/Contents/MacOS/sin $APP/Contents/MacOS/libsin_game.dylib"
+queue="$APP/Contents/MacOS/sin"
 while [ -n "$queue" ]; do
 	set -- $queue
 	bin="$1"; shift; queue="$*"
@@ -101,8 +104,8 @@ else
 	sign() { codesign --force --options runtime --timestamp -s "$SIGN_IDENTITY" "$@"; }
 fi
 for f in "$FW/"*; do [ -f "$f" ] && sign "$f"; done
-sign "$APP/Contents/MacOS/libsin_game.dylib"
-sign "$APP"
+# The app itself with its entitlement (loading the game code built on the player's Mac).
+if [ "$SIGN_IDENTITY" = "-" ]; then sign "$APP"; else sign --entitlements "$HERE/sin.entitlements" "$APP"; fi
 codesign --verify --deep --strict "$APP"
 mv "$APP" "$DIST/stage/SiN Recomp.app"
 ln -s /Applications "$DIST/stage/Applications"

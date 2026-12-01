@@ -16,7 +16,7 @@ SiN Recomp is an unofficial fan project, not affiliated with or endorsed by any 
 
 The SiN checkout carries `license.txt` / `license.doc` and restrictive notices in its source headers. Making the source available didn't give anyone a general right to relicense the game, and the GPL above doesn't apply to it. `prepare_sources.py` fetches it from the pinned upstream revision. The compatibility patch holds only the port's portability changes. It identifies the original files and the lines it replaces by SHA-256 hashes, without quoting them, so it carries no context or removed lines and applies only to that exact revision.
 
-In the macOS app, Ritual's code is built into a separate library, `libsin_game.dylib`. The engine loads it at run time through the game/engine interface that SiN's own engine used.
+The macOS app doesn't contain Ritual's code, in source or compiled form. It carries [work/engine/gamebuild](work/engine/gamebuild): a build script, the patch, and a list of SHA-256 checksums of the original files (no code). On the player's Mac, the launcher downloads the source from the pinned upstream revision, checks every file against that list, applies the patch and compiles it with Apple's Command Line Tools into a separate library, `~/Games/SiN Recomp/game/libsin_game.dylib`, for that player's own use. The engine loads it at run time through the game/engine interface that SiN's own engine used.
 
 ## Libraries in the macOS app
 

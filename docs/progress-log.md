@@ -494,3 +494,9 @@ Blocks 1–4 were written in the claude.ai project "sin-recomp" (`claude/progres
 - The Mac app is now signed with a Developer ID and notarized by Apple, so it opens like any other downloaded app. You no longer need to approve it in System Settings first.
 - The licence texts have moved inside the app, so the download shows only SiN Recomp and the Applications shortcut.
 - SiN Recomp has its own app icon, the same in Finder, Spotlight, Launchpad and the Dock.
+
+## Block 66 (2026-12-01)
+
+- The app no longer contains any of Ritual's SiN code. Instead, the launcher downloads Ritual's published SiN source from GitHub, checks that every file is exactly the expected release, applies SiN Recomp's patch and builds the game code on your Mac. That takes under a minute, and only happens again when an update changes it.
+- Building needs Apple's free Command Line Tools. If they're missing, the launcher shows "Install dependencies...", which opens Apple's installer, and "Copy the Terminal command" as a fallback; it continues by itself once they're installed. Homebrew isn't needed.
+- "Uninstall game data..." also removes the built game code.

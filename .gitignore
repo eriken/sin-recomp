@@ -16,6 +16,8 @@ __pycache__/
 !/work/engine/LICENSE-*.txt
 !/work/engine/client/
 !/work/engine/icon/
+!/work/engine/gamebuild/
+!/work/engine/*.entitlements
 /work/tools/*
 !/work/tools/*.py
 !/work/tools/*.sh

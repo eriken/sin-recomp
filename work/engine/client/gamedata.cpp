@@ -223,7 +223,7 @@ static std::vector<std::filesystem::path> gameFiles(const std::filesystem::path&
 		bool part = name.size() > 5 && name.compare(name.size() - 5, 5, ".part") == 0;
 		// vm_*.cfg: video presets the old disc import copied too.
 		bool vm = name.compare(0, 3, "vm_") == 0 && name.size() > 7 && name.compare(name.size() - 4, 4, ".cfg") == 0;
-		if (pak || part || vm || name == "movies" || name == "locale" || name == ".gog-import") out.push_back(it->path());
+		if (pak || part || vm || name == "movies" || name == "locale" || name == ".gog-import" || name == "game") out.push_back(it->path());
 	}
 	return out;
 }

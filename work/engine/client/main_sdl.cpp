@@ -1,7 +1,8 @@
 // SiN for macOS: SDL3 window + OpenGL renderer on top of the engine host and the
 // original gameplay library.
 //   sin [--assets <dir>] [--game <libsin_game.dylib>] [map]
-//   sin --selftest     (CI smoke test: libraries load, game library, movie codecs)
+//   sin --selftest [--game <libsin_game.dylib>]   (CI smoke test: libraries load, the
+//                      game library or what builds it, movie codecs)
 // Controls: WASD move, mouse look, Space jump, Ctrl crouch, Shift walk,
 // left click fire, E use, 1-9 weapons, mouse wheel next/previous weapon, F5 quicksave,
 // F9 quickload, F10 mute, Tab (or F1/M) mission computer, Esc menu (also frees the mouse).
@@ -19,6 +20,7 @@
 #include "movie.h"
 #include "launcher.h"
 #include "gamedata.h"
+#include "gamebuild.h"
 #include "images.h"
 #include "gameoptions.h"
 #include <mutex>
@@ -65,6 +67,22 @@ static std::string parentDir(const std::string& dir) { // "/a/b/c/" -> "/a/b/"
 	return slash == std::string::npos ? dir : dir.substr(0, slash + 1);
 }
 static bool isDir(const std::string& p) { struct stat st; return stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode); }
+static bool isFile(const std::string& p) { struct stat st; return stat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode); }
+
+// SiN's game code. Development builds have libsin_game.dylib next to the
+// executable; the release app doesn't carry Ritual's code and builds it on the
+// player's Mac (gamebuild.h) from Contents/Resources/gamebuild into
+// ~/Games/SiN Recomp/game. SIN_TEST_NO_BUNDLED_GAME=1 makes a development build
+// behave like the release app.
+static std::string bundledGame() { return basePath() + "libsin_game.dylib"; }
+static bool gameIsBundled() {
+	const char* t = getenv("SIN_TEST_NO_BUNDLED_GAME");
+	return !(t && *t == '1') && isFile(bundledGame());
+}
+static std::string gameBuildResources() {
+	if (isDir(basePath() + "gamebuild")) return basePath() + "gamebuild";   // bare development binary
+	return parentDir(basePath()) + "Resources/gamebuild";                    // .app/Contents/MacOS -> Contents/Resources
+}
 
 // Walks up from the executable (bare binary or inside SiN.app) to find the
 // repository's work/assets/baseq2 with the user's game archives.
@@ -92,15 +110,23 @@ static bool startAtPending = false;
 // The release pipeline's smoke test, no window or game data needed: starting at
 // all proves every linked library resolves (dyld), then the game library must
 // load with its GetGameAPI, and FFmpeg must decode SiN's movie codecs.
-static int selftest() {
+static int selftest(int argc, char** argv) {
 	int failures = 0;
 	auto check = [&](bool ok, const std::string& what) { printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str()); failures += !ok; };
 	int v = SDL_GetVersion();
 	check(v > 0, "SDL " + std::to_string(SDL_VERSIONNUM_MAJOR(v)) + "." + std::to_string(SDL_VERSIONNUM_MINOR(v)) + "." + std::to_string(SDL_VERSIONNUM_MICRO(v)));
-	std::string lib = basePath() + "libsin_game.dylib";
-	void* game = dlopen(lib.c_str(), RTLD_NOW | RTLD_LOCAL);
-	check(game != nullptr, "game library " + lib + (game ? "" : std::string(": ") + dlerror()));
-	check(game && dlsym(game, "GetGameAPI"), "GetGameAPI exported");
+	// The release app carries what builds the game code instead of the code itself;
+	// --game <library> checks one built from it (the release pipeline builds one).
+	std::string lib = isFile(bundledGame()) ? bundledGame() : "";
+	for (int i = 2; i + 1 < argc; i++) if (std::string(argv[i]) == "--game") lib = argv[i + 1];
+	std::string res = gameBuildResources();
+	for (const char* f : {"build_game.sh", "source.sha256", "compat_gcc.h", "compat.h", "game_sources.txt", "SiN-gameplay-macos.sinpatch", "sinpatch.py", "build.id"})
+		check(isFile(res + "/" + f), std::string("game code build: ") + f);
+	if (!lib.empty()) {
+		void* game = dlopen(lib.c_str(), RTLD_NOW | RTLD_LOCAL);
+		check(game != nullptr, "game library " + lib + (game ? "" : std::string(": ") + dlerror()));
+		check(game && dlsym(game, "GetGameAPI"), "GetGameAPI exported");
+	} else printf("--   no game library in the app (built on the player's Mac)\n");
 	for (const char* codec : {"cinepak", "indeo5", "pcm_u8", "pcm_s16le", "theora", "vorbis"}) check(sinclient::Movie::canDecode(codec), std::string("movie decoder ") + codec);
 #ifdef SIN_RECOMP_VERSION
 	printf("SiN Recomp %s: %s\n", SIN_RECOMP_VERSION, failures ? "self-test FAILED" : "self-test passed");
@@ -112,7 +138,7 @@ static int selftest() {
 }
 
 int main(int argc, char** argv) {
-	if (argc > 1 && std::string(argv[1]) == "--selftest") return selftest();
+	if (argc > 1 && std::string(argv[1]) == "--selftest") return selftest(argc, argv);
 	// --import <GOG .pkg | Steam's SiN Gold folder> <folder>: the launcher's import, from the command line (testing).
 	if (argc > 3 && std::string(argv[1]) == "--import") {
 		std::string error;
@@ -124,7 +150,7 @@ int main(int argc, char** argv) {
 		printf("import: %s\n", ok ? "done" : ("failed: " + error).c_str());
 		return ok ? 0 : 1;
 	}
-	std::string assets = findAssets(), library = basePath() + "libsin_game.dylib", map = "bank";
+	std::string assets = findAssets(), library, map = "bank";
 	// Launched from Finder/open (no terminal): log next to the build output.
 	if (!isatty(1)) {
 		std::string dir = basePath();
@@ -139,11 +165,11 @@ int main(int argc, char** argv) {
 		freopen(log.c_str(), "a", stderr);
 		setvbuf(stdout, nullptr, _IOLBF, 0);
 	}
-	bool mapGiven = false, assetsGiven = false, menuStart = false;
+	bool mapGiven = false, assetsGiven = false, menuStart = false, gameGiven = false;
 	for (int i = 1; i < argc; i++) {
 		std::string a = argv[i];
 		if (a == "--assets" && i + 1 < argc) { assets = argv[++i]; assetsGiven = true; }
-		else if (a == "--game" && i + 1 < argc) library = argv[++i];
+		else if (a == "--game" && i + 1 < argc) { library = argv[++i]; gameGiven = true; }
 		else if (a == "--play") mapGiven = menuStart = true;   // started by the launcher: the game, on its main menu
 		else if (a == "--at" && i + 1 < argc) {   // testing: --at x,y,z[,yaw] places the player (in god mode) once he has control
 			float yaw = 0;
@@ -213,6 +239,10 @@ int main(int argc, char** argv) {
 	if (!assetsGiven && !hasData(assets)) assets = installedData();
 	if (engine.saveDir.empty()) engine.saveDir = getenv("SIN_SAVE_DIR") ? getenv("SIN_SAVE_DIR") : appData + "/save";
 	options.load(configPath());
+	// The game code: given, carried by the app (development), or built on this Mac.
+	const bool buildNeeded = !gameGiven && !gameIsBundled();
+	const std::string gameResources = gameBuildResources(), gameDir = sinclient::gameBuildDir();
+	if (!gameGiven) library = buildNeeded ? sinclient::builtGameLibrary(gameResources, gameDir) : bundledGame();
 	// The menu's Video Mode: Default to Enhanced x3 are a window 800, 1200,
 	// 1400 or 1600 wide, its height following the screen's shape, shrunk to fit
 	// the screen's usable area; Native is full screen at the screen's resolution.
@@ -271,6 +301,7 @@ int main(int argc, char** argv) {
 			std::string exe = basePath() + "sin";
 			std::vector<std::string> args = {exe, "--play"};
 			if (assetsGiven) { args.push_back("--assets"); args.push_back(assets); }
+			if (!library.empty()) { args.push_back("--game"); args.push_back(library); }
 			std::vector<char*> argvs;
 			for (auto& a : args) argvs.push_back(a.data());
 			argvs.push_back(nullptr);
@@ -287,6 +318,14 @@ int main(int argc, char** argv) {
 		launcher.setData(mounted, assets);
 		auto anyInstalled = [&]() { return hasData(installDir) || hasCdOnly(installDir) || hasData(legacyDir) || hasCdOnly(legacyDir); };
 		launcher.setInstalled(anyInstalled(), installDir);
+		// Building the game code here: Apple's Command Line Tools first (checked
+		// every 2 s while they're missing: Apple's installer runs beside us).
+		bool toolsReady = !buildNeeded || sinclient::buildToolsInstalled();
+		Uint64 toolsChecked = SDL_GetTicks();
+		launcher.setGameCode(buildNeeded, toolsReady, !library.empty());
+		launcher.setBuilder([&](const std::function<void(float, const std::string&)>& progress, std::string& err) {
+			return sinclient::buildGame(gameResources, gameDir, progress, err);
+		});
 		if (!mounted && (hasCdOnly(assets) || hasCdOnly(installDir) || hasCdOnly(legacyDir)))
 			launcher.setMessage("Your game data is the original SiN (1.00). Import SiN Gold, from GOG or Steam.");
 		std::mutex pickLock;
@@ -298,7 +337,7 @@ int main(int argc, char** argv) {
 			// times a second to see whether the game quit, and more often while an
 			// import's progress bar moves.
 			SDL_Event ev;
-			bool got = SDL_WaitEventTimeout(&ev, launcher.importing() ? 50 : 250);
+			bool got = SDL_WaitEventTimeout(&ev, launcher.busy() ? 50 : 250);
 			for (; got; got = SDL_PollEvent(&ev)) {
 				if (ev.type == SDL_EVENT_QUIT) return 0;
 				if (ev.type != SDL_EVENT_KEY_DOWN) continue;
@@ -317,6 +356,16 @@ int main(int argc, char** argv) {
 					else { startGame(); launcher.setMessage(game > 0 ? "SiN is running." : "SiN couldn't be started."); }
 				}
 				if (a == L::Action::OptionsChanged) options.save(configPath());
+				if (a == L::Action::InstallTools) {
+					if (sinclient::buildToolsInstalled()) launcher.setMessage("Apple's Command Line Tools are already installed.");
+					else if (sinclient::installBuildTools()) launcher.setMessage("Apple's installer is opening: click Install, then agree to Apple's licence.");
+					else launcher.setMessage("Apple's installer couldn't be opened: use Copy the Terminal command instead.");
+				}
+				if (a == L::Action::CopyCommand) {
+					if (SDL_SetClipboardText(sinclient::buildToolsCommand()))
+						launcher.setMessage("Copied. Paste it in Terminal (Cmd+V) and press Return.");
+					else launcher.setMessage(std::string("Couldn't copy. In Terminal, type: ") + sinclient::buildToolsCommand());
+				}
 				if (a == L::Action::Uninstall) {
 					// Removes only the installed game data (~/Games/SiN Recomp, and an old
 					// install in Application Support/baseq2); saves and config.txt stay.
@@ -331,6 +380,8 @@ int main(int argc, char** argv) {
 						if (!assetsGiven) assets = hasData(devAssets) ? devAssets : installDir;
 						if (!mount()) fallbackFont();
 						launcher.setData(mounted, assets);
+						if (buildNeeded) library = sinclient::builtGameLibrary(gameResources, gameDir);
+						launcher.setGameCode(buildNeeded, toolsReady, !library.empty());
 						launcher.setMessage("Game data removed. Your saves and settings are kept.");
 					}
 					launcher.setInstalled(anyInstalled(), installDir);
@@ -376,11 +427,27 @@ int main(int argc, char** argv) {
 			bool running = gameRunning();
 			if (wasRunning && !running) launcher.setMessage("");
 			wasRunning = running;
-			if (launcher.importFinished()) {
-				if (launcher.importError().empty()) {
-					if (!assetsGiven && !mounted) assets = installDir;
+			if (buildNeeded && !toolsReady && SDL_GetTicks() - toolsChecked > 2000) {
+				toolsChecked = SDL_GetTicks();
+				if ((toolsReady = sinclient::buildToolsInstalled())) {
+					launcher.setGameCode(buildNeeded, toolsReady, !library.empty());
+					launcher.setMessage(mounted ? "Command Line Tools installed. Press Play." : "Command Line Tools installed. Now import SiN Gold, from GOG or Steam.");
+				}
+			}
+			bool playAfter = false;
+			if (launcher.jobFinished(playAfter)) {
+				// An import (then the game code's build) or a build alone.
+				if (!mounted && hasData(assetsGiven ? assets : installDir)) {
+					if (!assetsGiven) assets = installDir;
 					launcher.setData(mount(), assets);
-					launcher.setMessage(mounted ? "Imported. Ready to play." : "Imported, but the data can't be read.");
+				}
+				if (buildNeeded) library = sinclient::builtGameLibrary(gameResources, gameDir);
+				launcher.setGameCode(buildNeeded, toolsReady, !library.empty());
+				if (launcher.jobError().empty()) {
+					if (playAfter) {
+						if (gameRunning()) launcher.setMessage("SiN is already running.");
+						else { startGame(); launcher.setMessage(game > 0 ? "SiN is running." : "SiN couldn't be started."); }
+					} else launcher.setMessage(mounted ? "Imported. Ready to play." : "Imported, but the data can't be read.");
 				}
 				launcher.setInstalled(anyInstalled(), installDir);
 			}
@@ -390,6 +457,55 @@ int main(int argc, char** argv) {
 			sinclient::View lv{};
 			lv.width = w; lv.height = h;
 			launcher.draw(renderer, lv, options, mounted && engine.fs.exists("pics/sin_logo1.tga"));
+			// Testing: SIN_TEST_LAUNCHER=<prefix>:<s>=<what>[;...] at those real seconds
+			// saves the launcher as <prefix>-N.ppm (what = shot) or presses a key (up,
+			// down, enter, back), and quits after the last.
+			if (const char* t = getenv("SIN_TEST_LAUNCHER")) {
+				static std::vector<std::pair<float, std::string>> events;
+				static std::string prefix;
+				static bool parsed = false;
+				static Uint64 start = SDL_GetTicks();
+				static int shots = 0;
+				if (!parsed) {
+					parsed = true;
+					std::string spec = t;
+					size_t colon = spec.rfind(':');
+					prefix = spec.substr(0, colon);
+					std::stringstream ss(colon == std::string::npos ? "" : spec.substr(colon + 1));
+					std::string e;
+					while (std::getline(ss, e, ';')) {
+						size_t eq = e.find('=');
+						if (eq != std::string::npos) events.push_back({float(atof(e.c_str())), e.substr(eq + 1)});
+					}
+				}
+				while (!events.empty() && (SDL_GetTicks() - start) / 1000.f >= events.front().first) {
+					std::string what = events.front().second;
+					events.erase(events.begin());
+					using L = sinclient::Launcher;
+					L::Action a = L::Action::None;
+					if (what == "up") a = launcher.key(L::Key::Up, options);
+					else if (what == "down") a = launcher.key(L::Key::Down, options);
+					else if (what == "enter") a = launcher.key(L::Key::Enter, options);
+					else if (what == "back") a = launcher.key(L::Key::Back, options);
+					else if (what == "shot") {
+						std::vector<uint8_t> pixels(size_t(w) * h * 4);
+						glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+						std::string name = prefix + "-" + std::to_string(shots++) + ".ppm";
+						if (FILE* f = fopen(name.c_str(), "wb")) {
+							fprintf(f, "P6\n%d %d\n255\n", w, h);
+							for (int y = h - 1; y >= 0; y--)
+								for (int x = 0; x < w; x++) fwrite(&pixels[(size_t(y) * w + x) * 4], 1, 3, f);
+							fclose(f);
+						}
+					}
+					printf("launcher test: %s -> action %d\n", what.c_str(), int(a));
+					fflush(stdout);
+					if (a == L::Action::Play) { startGame(); printf("launcher: play -> game pid %d\n", int(game)); }
+					if (a == L::Action::CopyCommand && SDL_SetClipboardText(sinclient::buildToolsCommand()))
+						launcher.setMessage("Copied. Paste it in Terminal (Cmd+V) and press Return.");
+					if (events.empty()) return 0;
+				}
+			}
 			SDL_GL_SwapWindow(window);
 		}
 	}
@@ -459,6 +575,10 @@ int main(int argc, char** argv) {
 	if (!mount()) {
 		std::string msg = "No SiN Gold game data in " + assets + ". Start the app without arguments and import it from SiN Gold: GOG's installer (.pkg) or Steam's game folder.";
 		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "SiN", msg.c_str(), window);
+		return 1;
+	}
+	if (library.empty()) {
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "SiN", "SiN's game code isn't built yet. Open SiN Recomp without arguments and press Play: it builds it first.", window);
 		return 1;
 	}
 	try {

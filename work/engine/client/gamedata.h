@@ -24,8 +24,9 @@ bool importGameData(const std::string& source, const std::string& destination,
 std::string installDir();
 std::string legacyInstallDir();
 
-// The game data's own files in `dir`: pak*.sin, movies/, locale/, an unfinished
-// import's leftovers (.gog-import, *.part) and the old disc import's vm_*.cfg. Nothing else is ever
+// The game data's own files in `dir`: pak*.sin, movies/, locale/, game/ (SiN's
+// game code built on this Mac, gamebuild.h), an unfinished import's leftovers
+// (.gog-import, *.part) and the old disc import's vm_*.cfg. Nothing else is ever
 // moved or removed.
 // Removes them (and `dir` itself if that leaves it empty). Returns false if
 // something couldn't be removed.
