@@ -510,3 +510,4 @@ Blocks 1–4 were written in the claude.ai project "sin-recomp" (`claude/progres
 ## Block 68 (2026-12-02)
 
 - Blade himself now appears in cutscenes that show him from outside, as in the original (he was missing entirely). In the elevator between the two SinTek Chemical levels he wears the yellow chemical suit if he picked it up.
+- Computer monitors that belong to a console somewhere else now show its screen, as in the original. The reception desk monitor in the second SinTek Chemical level was blank; it now shows the security menu, and other levels' monitors work the same way.

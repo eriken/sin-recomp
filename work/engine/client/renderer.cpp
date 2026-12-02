@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <array>
+#include <set>
 #include <cstring>
 
 using namespace sinengine;
@@ -466,6 +467,7 @@ void Renderer::loadWorld(const Engine& engine) {
 	std::vector<Vertex> skyVerts;   // world sky faces: drawn into depth only, the skybox shows through
 	// Console entities from the map's entity string: brush model -> consolename.
 	std::map<int, std::string> consoleModels;
+	std::set<std::string> consoleNames;
 	{
 		const std::string& es = engine.world.entityString;
 		size_t p = 0;
@@ -482,10 +484,11 @@ void Renderer::loadWorld(const Engine& engine) {
 			};
 			std::string model = value("model");
 			if (value("classname") == "console" && model.size() > 1 && model[0] == '*') consoleModels[atoi(model.c_str() + 1)] = value("consolename");
+			if (value("classname") == "console") consoleNames.insert(value("consolename"));
 			p = end + 1;
 		}
 	}
-	std::map<int, std::vector<Vertex>> consoleVerts;   // by brush model
+	std::map<std::pair<int, std::string>, std::vector<Vertex>> consoleVerts;   // by brush model and console name
 	tessFaces_.clear();
 	litFaces_.clear();
 	tessInfos_.assign(size_t(tLen / 180), {});
@@ -554,8 +557,15 @@ void Renderer::loadWorld(const Engine& engine) {
 			st.push_back(c);
 		}
 		// A console's screen face: texture coordinates stretched over the whole face.
-		if ((flags & SURF_CONSOLE) && consoleModels.count(faceModel[f])) {
-			auto& out = consoleVerts[faceModel[f]];
+		// The face names its console by its surface name (texinfo +148), on whatever
+		// brush model it sits: chem2's reception monitor is a func_wall whose screen is
+		// named con_reception, while the console entity itself stands at the gate.
+		// Faces without a name belong to the console entity whose model they're on.
+		char surfName[33] = {};
+		memcpy(surfName, &b[tp + 148], 32);
+		std::string conName = surfName[0] ? std::string(surfName) : consoleModels.count(faceModel[f]) ? consoleModels[faceModel[f]] : "";
+		if ((flags & SURF_CONSOLE) && !conName.empty() && consoleNames.count(conName)) {
+			auto& out = consoleVerts[{faceModel[f], conName}];
 			for (size_t i = 1; i + 1 < poly.size(); i++)
 				for (size_t k : {size_t(0), i, i + 1}) {
 					Vertex v{};
@@ -659,10 +669,10 @@ void Renderer::loadWorld(const Engine& engine) {
 		}
 	for (auto& sc : consoleScreens_) { if (sc.fbo) glDeleteFramebuffers(1, &sc.fbo); if (sc.tex) glDeleteTextures(1, &sc.tex); }
 	consoleScreens_.clear();
-	for (auto& [model, verts] : consoleVerts) {
+	for (auto& [key, verts] : consoleVerts) {
 		ConsoleScreen sc;
-		sc.model = model;
-		sc.name = consoleModels[model];
+		sc.model = key.first;
+		sc.name = key.second;
 		sc.first = int(all.size());
 		sc.count = int(verts.size());
 		all.insert(all.end(), verts.begin(), verts.end());
