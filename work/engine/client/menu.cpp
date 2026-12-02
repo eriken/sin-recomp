@@ -660,7 +660,21 @@ std::string Menu::expand(const Engine& e, const Options& o, const Level& level, 
 		if (k == "drawsave" && i + 1 < w.size()) {
 			std::string slot = slotName(atoi(w[++i].c_str()));
 			Engine::SaveInfo info = e.saveInfo(slot);
-			str(info.exists ? info.title + "  " + info.when : (slot == "autosave" ? "<AUTOSAVE: EMPTY>" : "<EMPTY>"));
+			// sin.exe (0x44a680) shows the first 31 characters of the save's comment, which it
+			// wrote as Quake II did: "%2i:%i%i %2i/%2i  " + the level's name, or
+			// "ENTERING " + the name for the autosave.
+			std::string label = slot == "autosave" ? "<AUTOSAVE: EMPTY>" : "<EMPTY>";
+			if (info.exists) {
+				int y = 0, mo = 0, d = 0, h = 0, mi = 0;
+				char b[32] = "";
+				if (slot == "autosave") label = "ENTERING " + info.title;
+				else {
+					if (sscanf(info.when.c_str(), "%d-%d-%d %d:%d", &y, &mo, &d, &h, &mi) == 5) snprintf(b, sizeof b, "%2i:%02i %2i/%2i  ", h, mi, mo, d);
+					label = b + info.title;
+				}
+				if (label.size() > 31) label.resize(31);
+			}
+			str(label);
 		} else if (k == "drawslider") {
 			// Font characters 128 (left end), 129 (bar), 130 (right end) and 131 (the knob).
 			float range = item.max > item.min ? (sliderValue(o, item) - item.min) / (item.max - item.min) : 0;
