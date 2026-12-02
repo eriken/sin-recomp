@@ -504,3 +504,4 @@ Blocks 1–4 were written in the claude.ai project "sin-recomp" (`claude/progres
 ## Block 67 (2026-12-02)
 
 - The Load and Save Game lists no longer run past their box: each save reads as the original's did, its time and date followed by the level's name, cut to fit (the autosave reads "ENTERING" and the level's name).
+- The rows of the Load and Save Game lists now sit inside their frame, with "Press F9 to Quick Load" as the top line, as in the original. Rows on the Audio, Game Options and Keys pages are spaced the original way too: they start one line further down, clear of the page's title.

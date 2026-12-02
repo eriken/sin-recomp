@@ -104,7 +104,9 @@ void Menu::load(const Engine& e) {
 			level->items.emplace_back();
 			item = &level->items.back();
 			item->type = type;
-			if (level->autoheight && type != Item::Header) {
+			// Headers after autoheight are stacked too (Load Game's "Press F9 to Quick
+			// Load" is the first row, the saves follow inside the box below it).
+			if (level->autoheight) {
 				int n = 0;
 				for (auto& it : level->items) n += it.autoIndex >= 0;
 				item->autoIndex = n;
@@ -740,7 +742,11 @@ void Menu::draw(Renderer& r, const Engine& e, const Options& o, const View& v, f
 	if (lit == levels_.end()) return;
 	const Level& level = lit->second;
 	int sel = stack_.back().selected;
-	float step = (level.yspace > 0 ? level.yspace : 8) + level.padding;
+	// sin.exe's parser (0x43c5cf): each stacked item moves the position down by its
+	// height (8 for a line) plus padding, then is placed there (bottom-left), so the
+	// first row is one step below the autoheight spot. yspace is a one-off drop
+	// before it, which autoheight resets on every page that uses it.
+	float step = 8 + level.padding;
 	// Long stacks (the level select) scroll to keep the selection on screen,
 	// above the frame's footer (oyt -400).
 	int rows = std::max(1, int((400 + level.autoStart) / step)), autoCount = 0, selAuto = 0;
@@ -757,7 +763,7 @@ void Menu::draw(Renderer& r, const Engine& e, const Options& o, const View& v, f
 		if (item.autoIndex >= 0) {
 			int row = item.autoIndex - first;
 			if (row < 0 || row >= rows) continue;
-			layout = level.autoCommand + " " + number(level.autoStart - row * step) + " " + layout;
+			layout = level.autoCommand + " " + number(level.autoStart - (row + 1) * step) + " " + layout;
 		}
 		ScreenText::drawLayout(r, e, v, expand(e, o, level, item, layout), area, s);
 		if (on && help_ && !item.help.empty()) ScreenText::drawLayout(r, e, v, item.help, area, s);
