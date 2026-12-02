@@ -15,7 +15,12 @@
 //  - pickhealth / pickweap / pickarmor / pickitem <up|down|left|right>: recent pickups
 //    whose icon starts p_ / w_ / a_ / i_, stacked that way, each fading over 4 s
 //    with its amount in the icon's corner (placement of the amount is our choice)
-//  - drawinv, drawnotify, drawmessage: multiplayer and console text, not drawn
+//  - drawinv: the "floating inventory", icons of the items on a dead body the player
+//    touches (svc_inventory: short count, then short icon index and short amount each;
+//    sent again empty 0.4 s after the touching stops); each icon is drawn at the
+//    position with its amount ("%d", console font) at the same corner, the next one
+//    an icon's width to the right (sin.exe 0x4327f6)
+//  - drawnotify, drawmessage: multiplayer and console text, not drawn
 #pragma once
 #include "../engine.h"
 #include "renderer.h"
@@ -32,7 +37,13 @@ public:
 	void draw(Renderer& r, const sinengine::Engine& e, const View& view, float realTime, const std::vector<Pickup>& pickups,
 	          const std::string& hudFile = "hud01");
 
+	// Reads this frame's svc_inventory messages (call before the messages are cleared).
+	void parse(const sinengine::Engine& e);
+
 private:
+	struct Floating { int icon, amount; };
+	std::vector<Floating> floating_;
+	std::string floatingMap_;
 	void load(const sinengine::Engine& e, bool lowRes, const std::string& name);
 	void armorColor(const sinengine::Engine& e, int amount, float out[4]);
 	std::vector<std::string> tokens_;

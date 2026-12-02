@@ -962,6 +962,7 @@ int main(int argc, char** argv) {
 				}
 			}
 			screenText.parse(engine, float(realTime));
+			hud.parse(engine);
 			terminal.update(engine, float(realTime));
 			if (terminal.active() != SDL_TextInputActive(window)) {
 				if (terminal.active()) SDL_StartTextInput(window); else SDL_StopTextInput(window);

@@ -58,6 +58,20 @@ void Hud::armorColor(const Engine& e, int amount, float out[4]) {
 	out[0] = armorRamp_[i * 3]; out[1] = armorRamp_[i * 3 + 1]; out[2] = armorRamp_[i * 3 + 2];
 }
 
+void Hud::parse(const Engine& e) {
+	if (floatingMap_ != e.world.name) { floating_.clear(); floatingMap_ = e.world.name; }
+	for (const NetMessage& m : e.messages) {
+		if (m.data.size() < 3 || m.data[0] != 5) continue;   // svc_inventory
+		auto shortAt = [&](size_t at) { int16_t v = 0; if (at + 2 <= m.data.size()) memcpy(&v, &m.data[at], 2); return int(v); };
+		int n = shortAt(1);
+		floating_.clear();
+		for (int i = 0; i < n && 3 + size_t(i) * 4 + 4 <= m.data.size(); i++) floating_.push_back({shortAt(3 + size_t(i) * 4), shortAt(5 + size_t(i) * 4)});
+		printf("floating inventory: %d item(s)", int(floating_.size()));
+		for (const Floating& f : floating_) printf(" %s x%d", f.icon > 0 && f.icon < MAX_IMAGES ? e.configstrings[CS_IMAGES + f.icon].c_str() : "?", f.amount);
+		printf("\n");
+	}
+}
+
 void Hud::draw(Renderer& r, const Engine& e, const View& v, float realTime, const std::vector<Pickup>& pickups, const std::string& hudFile) {
 	const edict_t* player = e.edict(1);
 	if (!player->client) return;
@@ -228,10 +242,22 @@ void Hud::draw(Renderer& r, const Engine& e, const View& v, float realTime, cons
 				else if (dir == "left") px -= w * s;
 				else px += w * s;
 			}
+		} else if (k == "drawinv") {
+			if (!active) continue;
+			float px = x;
+			for (const Floating& f : floating_) {
+				std::string name = image(f.icon);
+				int w = 0, h = 0;
+				if (name.empty() || !r.picSize(name, w, h)) continue;
+				float tint[4] = {1, 1, 1, 1};
+				r.drawPic(name, px, y - h * s, w * s, h * s, v, tint);
+				text(std::to_string(f.amount), px, y);
+				px += w * s;
+			}
 		} else if (k == "drawnotify" || k == "drawmessage") {
 			num(i);
 		}
-		// drawinv and anything unknown draw nothing.
+		// anything unknown draws nothing.
 	}
 }
 

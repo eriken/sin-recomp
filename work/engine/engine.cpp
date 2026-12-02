@@ -259,7 +259,7 @@ void Engine::serverFrame() {
 			lastHealth = h;
 		}
 	}
-	// Testing: SIN_WATCH_MODEL=<text> logs each animation change of entities whose model name contains it.
+	// Testing: SIN_WATCH_MODEL=<text> logs entities whose model name contains it when their animation, flags or position change.
 	if (const char* watch = getenv("SIN_WATCH_MODEL")) {
 		static std::map<int, int> last;
 		for (int i = 1; i < game->num_edicts; i++) {
@@ -268,11 +268,14 @@ void Engine::serverFrame() {
 			const std::string& name = configstrings[CS_MODELS + e->s.modelindex];
 			if (name.find(watch) == std::string::npos) continue;
 			auto it = last.find(i);
-			if (it != last.end() && it->second == e->s.anim) continue;
-			last[i] = e->s.anim;
+			// Logged again when the animation, flags or (to 8 units) position change.
+			int key = e->s.anim ^ (e->svflags << 8) ^ (e->s.renderfx << 16) ^ (int(e->s.origin[0]) / 8 * 31 + int(e->s.origin[1]) / 8 * 17 + int(e->s.origin[2]) / 8);
+			if (it != last.end() && it->second == key) continue;
+			last[i] = key;
 			SinModel* m = models.get(e->s.modelindex);
 			const char* anim = m && e->s.anim >= 0 && e->s.anim < int(m->animations.size()) ? m->animations[size_t(e->s.anim)].name.c_str() : "?";
-			printf("[watch] t %.1f ent %d %s anim %s at %.0f %.0f %.0f\n", time, i, name.c_str(), anim, e->s.origin[0], e->s.origin[1], e->s.origin[2]);
+			printf("[watch] t %.1f ent %d %s anim %s at %.0f %.0f %.0f svflags 0x%x renderfx 0x%x scale %.2f frame %d\n", time, i, name.c_str(), anim, e->s.origin[0], e->s.origin[1], e->s.origin[2],
+				e->svflags, e->s.renderfx, e->s.scale, e->s.frame);
 		}
 	}
 	executeCommands();
