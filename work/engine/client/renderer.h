@@ -214,7 +214,7 @@ private:
 	void drawBrushModel(int index, const float* matrix, float alpha);
 	void drawAliasModel(const sinengine::Engine& engine, const edict_t* ent, const float* model, int modelIndex, bool gunModel = false, bool viewWeapon = false);
 	void drawMesh(const sinengine::SinModel* m, const std::vector<sinengine::Vec3>& positions, int skin, float alpha, const float* model,
-	              const std::vector<uint8_t>* normals, const float shade[3]);
+	              const std::vector<uint8_t>* normals, const float shade[3], const std::string* skinPath = nullptr);
 	void modelShadeLight(const sinengine::Engine& e, int renderfx, int lightofs, const float* model, float shade[3]) const;
 	// 2D overlay: draws an image at pixel position (x, y) top-left, size w x h.
 	void drawCrosshair(const View& view);

@@ -506,3 +506,7 @@ Blocks 1–4 were written in the claude.ai project "sin-recomp" (`claude/progres
 - The Load and Save Game lists no longer run past their box: each save reads as the original's did, its time and date followed by the level's name, cut to fit (the autosave reads "ENTERING" and the level's name).
 - The rows of the Load and Save Game lists now sit inside their frame, with "Press F9 to Quick Load" as the top line, as in the original. Rows on the Audio, Game Options and Keys pages are spaced the original way too: they start one line further down, clear of the page's title.
 - Walking over a body that carries something now shows the item's icon below the crosshair, as in the original, so you know to press use to take it (the yellow keycard on the chemical worker in SinTek Chemical Laboratory).
+
+## Block 68 (2026-12-02)
+
+- Blade himself now appears in cutscenes that show him from outside, as in the original (he was missing entirely). In the elevator between the two SinTek Chemical levels he wears the yellow chemical suit if he picked it up.

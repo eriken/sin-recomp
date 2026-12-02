@@ -857,8 +857,23 @@ void Renderer::drawAliasModel(const Engine& e, const edict_t* ent, const float* 
 	const auto& normals = frames[std::clamp(gunModel ? ent->s.gunframe : ent->s.frame, 0, int(frames.size()) - 1)].normals;
 	float shade[3];
 	modelShadeLight(e, ent->s.renderfx | (viewWeapon ? RF_MINLIGHT : 0), ent->s.lightofs, model, shade);
+	// RF_CUSTOMSKIN (the player): the skin is named by the player's configstring,
+	// "name\\model\\skin", and loaded from models/<model>/<skin>.tga, extensions
+	// stripped (sin.exe CL_LoadClientinfo 0x4133d0). Scripts change it: chem2
+	// dresses Blade in the chemical suit with "*1 skin blade_chembase.tga".
+	std::string custom;
+	if (!gunModel && (ent->s.renderfx & RF_CUSTOMSKIN) && ent->s.skinnum >= 0 && ent->s.skinnum < MAX_CLIENTS) {
+		const std::string& info = e.configstrings[CS_PLAYERSKINS + ent->s.skinnum];
+		size_t a = info.find('\\'), b = a == std::string::npos ? a : info.find('\\', a + 1);
+		if (b != std::string::npos) {
+			auto strip = [](std::string s) { size_t dot = s.rfind('.'); if (dot != std::string::npos && s.find('/', dot) == std::string::npos) s.resize(dot); return s; };
+			std::string path = FileSystem::normalize("models/" + strip(info.substr(a + 1, b - a - 1)) + "/" + strip(info.substr(b + 1)) + ".tga");
+			if (e.fs.exists(path)) custom = path;
+		}
+	}
 	drawMesh(m, *positionsPtr, gunModel ? 0 : ent->s.skinnum,
-	         (ent->s.renderfx & RF_TRANSLUCENT) && ent->s.alpha > 0 ? ent->s.alpha : 1.f, model, &normals, shade);
+	         (ent->s.renderfx & RF_TRANSLUCENT) && ent->s.alpha > 0 ? ent->s.alpha : 1.f, model, &normals, shade,
+	         custom.empty() ? nullptr : &custom);
 }
 
 // ref_gl's R_DrawAliasModel lighting (0x12013810): the world light 24 units above
@@ -886,9 +901,10 @@ static const float anormDots[16][256] = {
 };
 
 void Renderer::drawMesh(const SinModel* m, const std::vector<Vec3>& positions, int skinIndex, float alpha, const float* model,
-                        const std::vector<uint8_t>* normals, const float shade[3]) {
+                        const std::vector<uint8_t>* normals, const float shade[3], const std::string* skinPath) {
 	int skin = std::clamp(skinIndex, 0, std::max(0, int(m->skins.size()) - 1));
-	GLuint skinId = m->skins.empty() ? white_ : skinTexture(FileSystem::normalize(m->path + "/" + m->skins[skin].second));
+	GLuint skinId = skinPath ? skinTexture(*skinPath)
+	              : m->skins.empty() ? white_ : skinTexture(FileSystem::normalize(m->path + "/" + m->skins[skin].second));
 	float mvp[16];
 	multiply(viewProj_, model, mvp);
 	glUseProgram(modelProgram_);
@@ -1050,12 +1066,15 @@ void Renderer::drawScene(const Engine& e, const View& view) {
 		const edict_t* ent = e.edict(i);
 		if (!ent->inuse || !ent->s.modelindex || (ent->svflags & SVF_NOCLIENT)) continue;
 		if (ent->s.renderfx & RF_DONTDRAW) continue;
-		if (i == 1) continue; // first person: never draw the player's own body
+		// The player's own body carries RF_VIEWERMODEL while the view is its eyes;
+		// the game clears it while a camera (cutscene) looks on (Player::SetCameraValues
+		// callers, player.cpp), so the body is drawn then, like any character.
 		if ((ent->s.renderfx & RF_BEAM) || (ent->s.effects & EF_BEAMEFFECT)) continue;   // drawBeams
 		// The player's weapon is attached to the player; in first person its own
 		// model (view_*.def) is drawn in view space. It inherits RF_VIEWERMODEL
 		// from the player, so that flag doesn't hide it here.
-		if (ent->s.parent == 1 || (ent->s.renderfx & RF_WEAPONMODEL)) { weaponModels.push_back(i); continue; }
+		// Away from the eyes it loses that flag too and is drawn in the player's hand.
+		if ((ent->s.parent == 1 && (ent->s.renderfx & RF_VIEWERMODEL)) || (ent->s.renderfx & RF_WEAPONMODEL)) { weaponModels.push_back(i); continue; }
 		if (ent->s.renderfx & RF_VIEWERMODEL) continue;
 		const std::string& name = e.configstrings[CS_MODELS + ent->s.modelindex];
 		float m[16];
