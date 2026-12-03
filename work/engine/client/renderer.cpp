@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <array>
+#include <cfloat>
 #include <set>
 #include <cstring>
 
@@ -831,6 +832,27 @@ bool Renderer::entityTransform(const Engine& e, int number, float* out, int dept
 		entityMatrix(zero, ent->s.viewangles, 1, local);
 		multiply(bone, local, bonePlusLocal);
 		multiply(parentMatrix, bonePlusLocal, out);
+		// The bone's axes are a mirror image (forward x left = -up), and so is this
+		// matrix. The game keeps an attached entity's turn as angles (setAngles:
+		// MatrixToEulerAngles of the forward row and the left/up rows' heights), which
+		// drops the mirroring; drawing the matrix as it is showed carried guns mirrored
+		// and inside out.
+		float* f = out; const float* l = out + 4; const float* u = out + 8;
+		float len = std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
+		if (len > 0) {
+			double sp = std::clamp(double(f[2] / len), -1.0, 1.0), theta = -std::asin(sp);
+			vec3_t ang;
+			ang[0] = float(theta * 180 / M_PI);
+			if (std::cos(theta) > 8192 * FLT_EPSILON) {
+				ang[1] = float(std::atan2(f[1], f[0]) * 180 / M_PI);
+				ang[2] = float(std::atan2(l[2], u[2]) * 180 / M_PI);
+			} else {
+				ang[1] = float(-std::atan2(l[0], l[1]) * 180 / M_PI);
+				ang[2] = 0;
+			}
+			float origin[3] = {out[12], out[13], out[14]};
+			entityMatrix(origin, ang, 1, out);
+		}
 		return true;
 	}
 	Lerped l = lerped(e, number);

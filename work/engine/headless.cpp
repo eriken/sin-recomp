@@ -266,6 +266,18 @@ int main(int argc, char** argv) {
 					printf("  v%d %.1f %.1f %.1f", k, p.x, p.y, p.z);
 				}
 			printf("\n");
+			// SIN_BONE_ANIM=<anim>: the bone's place and forward/left/up in every frame of that animation.
+			if (const char* want = getenv("SIN_BONE_ANIM"))
+				for (size_t a = 0; a < m.animations.size(); a++) {
+					if (m.animations[a].name != want) continue;
+					for (int f = 0; f < int(m.animations[a].frames.size()); f++) {
+						vec3_t trans[3], pos;
+						if (!m.boneTransform(b.group, b.triangle, b.orientation, int(a), f, 1, trans, pos)) continue;
+						printf("    %s %2d at %6.1f %6.1f %6.1f  fwd %5.2f %5.2f %5.2f  left %5.2f %5.2f %5.2f  up %5.2f %5.2f %5.2f\n", want, f,
+						       pos[0], pos[1], pos[2], trans[0][0], trans[0][1], trans[0][2], trans[1][0], trans[1][1], trans[1][2],
+						       trans[2][0], trans[2][1], trans[2][2]);
+					}
+				}
 		}
 		if (!m.animations.empty() && !m.animations[0].frames.empty()) {
 			vec3_t mins, maxs;

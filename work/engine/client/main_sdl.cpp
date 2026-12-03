@@ -988,6 +988,62 @@ int main(int argc, char** argv) {
 			realTime += dt;
 			engine.sounds.clear();
 			engine.messages.clear();
+			// Testing: SIN_TEST_POSE=<model text>,<anim>,<frame>,<distance>,<turn>@<seconds>
+			// stands the first entity whose model name contains the text in front of the
+			// camera, <distance> units away on the player's floor, facing the camera turned
+			// by <turn> degrees, frozen in that animation frame (-1: played at 10 a second),
+			// with what it carries. The game still runs its AI; this only overrides what is drawn.
+			if (const char* env = getenv("SIN_TEST_POSE")) {
+				static int posed = -1;
+				char text[64] = "", anim[64] = "";
+				int frame = 0; float dist = 80, turn = 0, at = 0;
+				if (sscanf(env, "%63[^,],%63[^,],%d,%f,%f@%f", text, anim, &frame, &dist, &turn, &at) == 6 && realTime >= at && engine.game) {
+					// "<model>+<carried>": one that carries something whose model contains <carried>.
+					std::string want = text, carried;
+					if (size_t plus = want.find('+'); plus != std::string::npos) { carried = want.substr(plus + 1); want.resize(plus); }
+					auto modelName = [&](int index) -> const std::string& { return engine.configstrings[CS_MODELS + index]; };
+					if (posed < 0)
+						for (int i = 2; i < engine.game->num_edicts && posed < 0; i++) {
+							const edict_t* ent = engine.edict(i);
+							if (!ent->inuse || !ent->s.modelindex || modelName(ent->s.modelindex).find(want) == std::string::npos) continue;
+							bool has = carried.empty();
+							for (int c = 2; c < engine.game->num_edicts && !has; c++) {
+								const edict_t* ch = engine.edict(c);
+								has = ch->inuse && ch->s.parent == i &&
+								      ((ch->s.modelindex && modelName(ch->s.modelindex).find(carried) != std::string::npos) ||
+								       (ch->s.gunmodelindex > 0 && modelName(ch->s.gunmodelindex).find(carried) != std::string::npos));
+							}
+							if (has) {
+								posed = i;
+								SDL_Log("pose: entity %d %s", i, modelName(ent->s.modelindex).c_str());
+								for (int c = 2; c < engine.game->num_edicts; c++) {
+									const edict_t* ch = engine.edict(c);
+									if (ch->inuse && ch->s.parent == i)
+										SDL_Log("pose:   carries %d %s gun %s bone %d", c, modelName(ch->s.modelindex).c_str(),
+										        ch->s.gunmodelindex > 0 ? modelName(ch->s.gunmodelindex).c_str() : "-", ch->s.bone.group_num);
+								}
+							}
+						}
+					if (posed > 0) {
+						edict_t* ent = engine.edict(posed);
+						const edict_t* player = engine.edict(1);
+						float yaw = view.angles[YAW] * float(M_PI) / 180;
+						ent->s.origin[0] = view.origin[0] + std::cos(yaw) * dist;
+						ent->s.origin[1] = view.origin[1] + std::sin(yaw) * dist;
+						ent->s.origin[2] = player->s.origin[2];
+						ent->s.angles[0] = ent->s.angles[2] = 0;
+						ent->s.angles[YAW] = view.angles[YAW] + 180 + turn;
+						if (sinengine::SinModel* m = sinengine::models.get(ent->s.modelindex))
+							for (size_t a = 0; a < m->animations.size(); a++)
+								if (m->animations[a].name == anim) {
+									ent->s.anim = int(a);
+									int n = std::max(1, int(m->animations[a].frames.size()));
+									ent->s.frame = frame >= 0 ? std::min(frame, n - 1) : int(realTime * 10) % n;
+								}
+						renderer.forgetLerp(posed);
+					}
+				}
+			}
 			t2 = SDL_GetTicksNS();
 			renderer.renderFrame(engine, view);
 			if (engine.world.name != levelBefore) syncViewAngles();

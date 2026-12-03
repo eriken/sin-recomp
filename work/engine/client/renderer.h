@@ -221,6 +221,10 @@ private:
 	bool entityTransform(const sinengine::Engine& engine, int number, float* out, int depth = 0);
 
 	// Entity state at the end of each game frame, for interpolation.
+public:
+	// Testing (SIN_TEST_POSE): draw this entity where its state says, without blending.
+	void forgetLerp(int number) { if (number >= 0 && number < int(prev_.size())) prev_[number].valid = false; }
+private:
 	struct Snapshot { bool valid = false; float origin[3], angles[3]; int modelindex = 0, anim = 0, frame = 0; };
 	// Where to draw an entity this display frame.
 	struct Lerped {
